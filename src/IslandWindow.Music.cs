@@ -119,9 +119,32 @@ namespace WindowsIsland
             return bitmap;
         }
 
+        // One slide at a time per element: a new one cancels the one still running (its picture of the old text goes away and its
+        // end-of-slide cleanup is ignored), so quick song changes never pile up texts on top of each other.
+        readonly Dictionary<FrameworkElement, (int Id, System.Windows.Shapes.Rectangle Ghost)> slides = new Dictionary<FrameworkElement, (int, System.Windows.Shapes.Rectangle)>();
+        int slideCounter;
+
+        // Stops the slide running on this element; true when there was one (the element is then in the middle of it)
+        bool CancelSlide(FrameworkElement element, TranslateTransform move)
+        {
+            if (!slides.TryGetValue(element, out var running)) return false;
+            slides.Remove(element);
+            if (running.Ghost != null)
+            {
+                running.Ghost.BeginAnimation(OpacityProperty, null);
+                ((TranslateTransform)running.Ghost.RenderTransform).BeginAnimation(TranslateTransform.YProperty, null);
+                Stage.Children.Remove(running.Ghost);
+            }
+            element.BeginAnimation(OpacityProperty, null);
+            element.Opacity = 1;
+            if (move != null) { move.BeginAnimation(TranslateTransform.YProperty, null); move.Y = 0; }
+            return true;
+        }
+
         void SlideSwap(FrameworkElement element, int direction, Action apply, int delayMs = 0)
         {
             TranslateTransform move = MoveOf(element);
+            bool interrupted = CancelSlide(element, move);
             double distance = element.ActualHeight > 30 ? 18 : 12;
             Rect where = Rect.Empty;
             try
@@ -132,17 +155,22 @@ namespace WindowsIsland
             catch (InvalidOperationException) { }
             if (move == null || where.IsEmpty || where.Width > 400) { apply(); return; }
 
-            // The old content stays where it was, as a picture
-            System.Windows.Shapes.Rectangle ghost = new System.Windows.Shapes.Rectangle
+            // The old content stays where it was, as a picture (none when the old one was itself still sliding in: it was never fully there)
+            int id = ++slideCounter;
+            System.Windows.Shapes.Rectangle ghost = interrupted ? null : new System.Windows.Shapes.Rectangle
             {
                 Width = where.Width, Height = where.Height, IsHitTestVisible = false,
                 Fill = new ImageBrush(Snapshot(element)) { Stretch = Stretch.Fill },
                 RenderTransform = new TranslateTransform(),
                 RadiusX = (element as Border)?.CornerRadius.TopLeft ?? 0, RadiusY = (element as Border)?.CornerRadius.TopLeft ?? 0,
             };
-            Canvas.SetLeft(ghost, where.X);
-            Canvas.SetTop(ghost, where.Y);
-            Stage.Children.Add(ghost);
+            if (ghost != null)
+            {
+                Canvas.SetLeft(ghost, where.X);
+                Canvas.SetTop(ghost, where.Y);
+                Stage.Children.Add(ghost);
+            }
+            slides[element] = (id, ghost);
 
             apply(); // The real one now has the new content and arrives from the other side
             TimeSpan delay = TimeSpan.FromMilliseconds(delayMs);
@@ -150,9 +178,12 @@ namespace WindowsIsland
 
             DoubleAnimation up = new DoubleAnimation(0, -distance * direction, TimeSpan.FromMilliseconds(300)) { BeginTime = delay, EasingFunction = inOut, FillBehavior = FillBehavior.HoldEnd };
             DoubleAnimation fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(220)) { BeginTime = delay, EasingFunction = slow, FillBehavior = FillBehavior.HoldEnd };
-            fade.Completed += (s, e) => Stage.Children.Remove(ghost);
-            ((TranslateTransform)ghost.RenderTransform).BeginAnimation(TranslateTransform.YProperty, up);
-            ghost.BeginAnimation(OpacityProperty, fade);
+            if (ghost != null)
+            {
+                fade.Completed += (s, e) => Stage.Children.Remove(ghost);
+                ((TranslateTransform)ghost.RenderTransform).BeginAnimation(TranslateTransform.YProperty, up);
+                ghost.BeginAnimation(OpacityProperty, fade);
+            }
 
             // Until its turn comes the real one waits out of sight, so the old and the new never show together in the same place
             element.Opacity = 0;
@@ -161,6 +192,8 @@ namespace WindowsIsland
             DoubleAnimation settle = new DoubleAnimation(distance * direction, 0, TimeSpan.FromMilliseconds(300)) { BeginTime = delay, EasingFunction = inOut, FillBehavior = FillBehavior.HoldEnd };
             settle.Completed += (s, e) =>
             {
+                if (!slides.TryGetValue(element, out var current) || current.Id != id) return; // A newer slide took over
+                slides.Remove(element);
                 element.BeginAnimation(OpacityProperty, null);
                 element.Opacity = 1;
                 move.BeginAnimation(TranslateTransform.YProperty, null);
@@ -175,6 +208,9 @@ namespace WindowsIsland
         {
             TranslateTransform move = MoveOf(element);
             if (move == null) return;
+            CancelSlide(element, move);
+            int id = ++slideCounter;
+            slides[element] = (id, null);
             TimeSpan delay = TimeSpan.FromMilliseconds(delayMs);
             element.Opacity = 0; // Out of sight until its turn: no flash of the finished thing before it comes in
             move.Y = 12 * direction;
@@ -182,6 +218,8 @@ namespace WindowsIsland
             DoubleAnimation settle = new DoubleAnimation(12 * direction, 0, TimeSpan.FromMilliseconds(300)) { BeginTime = delay, EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }, FillBehavior = FillBehavior.HoldEnd };
             settle.Completed += (s, e) =>
             {
+                if (!slides.TryGetValue(element, out var current) || current.Id != id) return; // A newer slide took over
+                slides.Remove(element);
                 element.BeginAnimation(OpacityProperty, null);
                 element.Opacity = 1;
                 move.BeginAnimation(TranslateTransform.YProperty, null);
