@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.10.2
+
+- **Limit forecast:** the "at this pace" warning no longer predicts the limit running out tomorrow after a short burst early in the week; far from the limit the forecast now follows your pace over the whole window, and a new window is not projected from its first minutes. The weekly warning is also shown once per week
+
 ## 4.10.1
 
 - **Settings, Essentials:** the island style and the Favorites page are now in the Essentials group of Settings

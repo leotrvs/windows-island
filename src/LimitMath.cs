@@ -44,7 +44,10 @@ namespace WindowsIsland
         const double ShortMinutes = 15;
         const double FarFromLimitPercent = 50;
         const double NearLimitPercent = 90;
-        const double BurstWeightFar = 0.25;
+        const double BurstWeightFar = 0;      // Far from the limit the last minutes say little: a 1-point step looks like a fast pace
+        const double TrendWeightFar = 0.2;
+        const double TrendWeightNear = 0.5;
+        const double MinimumElapsedShare = 0.1; // Too early in a window to project it from its average
         const double BurstWeightNear = 0.85;
 
         // When the limit would reach 100% at the current pace, but only if that happens before the window renews
@@ -57,6 +60,7 @@ namespace WindowsIsland
             double elapsed = (now - start).TotalMinutes;
             double remaining = (resetsAt - now).TotalMinutes;
             if (percent < MinimumPercent || percent >= 100 || elapsed <= 0 || remaining <= 0) return null;
+            if (elapsed < windowHours * 60 * MinimumElapsedShare) return null;
 
             System.Collections.Generic.List<Sample> inWindow = new System.Collections.Generic.List<Sample>();
             foreach (Sample s in samples) if (s.Time >= start && s.Time <= now) inWindow.Add(s);
@@ -67,9 +71,10 @@ namespace WindowsIsland
             DateTime recentStart = now.AddMinutes(-RecentWindowMinutes);
             System.Collections.Generic.List<Sample> recent = inWindow.FindAll(s => s.Time >= recentStart);
             double trend = recent.Count >= MinimumSamples ? Math.Max(0, Slope(recent)) : average;
-            double steady = (average + trend) / 2;
             double burst = Math.Max(RateOver(inWindow, now, BurstMinutes), RateOver(inWindow, now, ShortMinutes));
             double closeness = Math.Max(0, Math.Min(1, (percent - FarFromLimitPercent) / (NearLimitPercent - FarFromLimitPercent)));
+            double trendWeight = TrendWeightFar + (TrendWeightNear - TrendWeightFar) * closeness;
+            double steady = average * (1 - trendWeight) + trend * trendWeight;
             double burstWeight = BurstWeightFar + (BurstWeightNear - BurstWeightFar) * closeness;
             double rate = steady * (1 - burstWeight) + burst * burstWeight;
             if (rate <= 0) return null;
