@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.10.0
+
+- **Favorites page:** a new page with shortcuts you choose in Settings. Off by default
+
 ## 4.9.0
 
 - **Island styles:** Settings → Appearance → Island style: Black (default), Glass, Gradient or Ocean

@@ -2,6 +2,10 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## 4.10.0
+
+- **Página Favoritos:** uma página nova com atalhos escolhidos em Ajustes. Desligada por padrão
+
 ## 4.9.0
 
 - **Estilos da ilha:** Ajustes → Aparência → Estilo da ilha: Preto (padrão), Vidro, Gradiente ou Oceano
