@@ -177,7 +177,7 @@ namespace WindowsIsland
             CubicEase inOut = new CubicEase { EasingMode = EasingMode.EaseInOut }, fast = new CubicEase { EasingMode = EasingMode.EaseOut }, slow = new CubicEase { EasingMode = EasingMode.EaseIn };
 
             DoubleAnimation up = new DoubleAnimation(0, -distance * direction, TimeSpan.FromMilliseconds(300)) { BeginTime = delay, EasingFunction = inOut, FillBehavior = FillBehavior.HoldEnd };
-            DoubleAnimation fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(220)) { BeginTime = delay, EasingFunction = slow, FillBehavior = FillBehavior.HoldEnd };
+            DoubleAnimation fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(130)) { BeginTime = delay, EasingFunction = fast, FillBehavior = FillBehavior.HoldEnd };
             if (ghost != null)
             {
                 fade.Completed += (s, e) => Stage.Children.Remove(ghost);
@@ -188,8 +188,9 @@ namespace WindowsIsland
             // Until its turn comes the real one waits out of sight, so the old and the new never show together in the same place
             element.Opacity = 0;
             move.Y = distance * direction;
-            DoubleAnimation arrive = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)) { BeginTime = delay, EasingFunction = fast, FillBehavior = FillBehavior.HoldEnd };
-            DoubleAnimation settle = new DoubleAnimation(distance * direction, 0, TimeSpan.FromMilliseconds(300)) { BeginTime = delay, EasingFunction = inOut, FillBehavior = FillBehavior.HoldEnd };
+            TimeSpan arrival = delay + TimeSpan.FromMilliseconds(110); // The old one is nearly gone before the new one shows
+            DoubleAnimation arrive = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)) { BeginTime = arrival, EasingFunction = fast, FillBehavior = FillBehavior.HoldEnd };
+            DoubleAnimation settle = new DoubleAnimation(distance * direction, 0, TimeSpan.FromMilliseconds(300)) { BeginTime = arrival, EasingFunction = inOut, FillBehavior = FillBehavior.HoldEnd };
             settle.Completed += (s, e) =>
             {
                 if (!slides.TryGetValue(element, out var current) || current.Id != id) return; // A newer slide took over

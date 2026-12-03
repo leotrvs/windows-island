@@ -2,6 +2,10 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## 4.8.1
+
+- **Troca de música sem texto sobreposto:** trocar de música rápido não deixa mais o título e o artista antigos aparecendo atrás dos novos; o texto antigo some primeiro e só então o novo entra
+
 ## 4.8.0
 
 - **Clicar na música abre o player:** na página de música expandida, um clique na capa, no título ou no artista traz o Spotify (ou o navegador ou app que está tocando) para a frente, restaurando se estiver minimizado. Os botões continuam controlando a música
