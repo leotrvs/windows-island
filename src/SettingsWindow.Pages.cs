@@ -91,8 +91,8 @@ namespace WindowsIsland
             Toggle("\uE7E7", Strings.MenuNotifications, null, () => settings.ShowNotifications, v => settings.ShowNotifications = v);
             Toggle("\uE720", Strings.MenuPrivacyDots, null, () => settings.ShowPrivacyDots, v => settings.ShowPrivacyDots = v);
             Toggle("\uE734", Strings.PageFavoritesLabel, Strings.HintFavorites, () => settings.ShowFavorites, v => settings.ShowFavorites = v);
-            string[] styleValues = { "Black", "Glass", "Gradient", "Ocean" };
-            Segmented("\uE790", Strings.IslandStyleLabel, new[] { Strings.StyleBlack, Strings.StyleGlass, Strings.StyleGradient, Strings.StyleOcean },
+            string[] styleValues = { "Black", "Glass" };
+            Segmented("\uE790", Strings.IslandStyleLabel, new[] { Strings.StyleBlack, Strings.StyleGlass },
                 () => Math.Max(0, Array.FindIndex(styleValues, v => string.Equals(v, settings.IslandStyle, StringComparison.OrdinalIgnoreCase))),
                 i => settings.IslandStyle = styleValues[i]);
             Toggle("\uE7E8", Strings.MenuStartup, null, () => settings.StartWithWindows, v => settings.StartWithWindows = v);
@@ -292,8 +292,8 @@ namespace WindowsIsland
             Segmented("\uE790", Strings.MenuTheme, new[] { Strings.ThemeAuto, Strings.ThemeDark, Strings.ThemeLight },
                 () => Math.Max(0, Array.FindIndex(themeValues, v => string.Equals(v, settings.Theme, StringComparison.OrdinalIgnoreCase))),
                 i => { settings.Theme = themeValues[i]; Dispatcher.BeginInvoke(new Action(ChangeTheme), DispatcherPriority.Background); });
-            string[] styleValues = { "Black", "Glass", "Gradient", "Ocean" };
-            Segmented("\uE790", Strings.IslandStyleLabel, new[] { Strings.StyleBlack, Strings.StyleGlass, Strings.StyleGradient, Strings.StyleOcean },
+            string[] styleValues = { "Black", "Glass" };
+            Segmented("\uE790", Strings.IslandStyleLabel, new[] { Strings.StyleBlack, Strings.StyleGlass },
                 () => Math.Max(0, Array.FindIndex(styleValues, v => string.Equals(v, settings.IslandStyle, StringComparison.OrdinalIgnoreCase))),
                 i => settings.IslandStyle = styleValues[i]);
             Segmented("\uE745", Strings.MenuPosition, new[] { Strings.MenuTop, Strings.MenuBottom },

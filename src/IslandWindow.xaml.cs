@@ -346,10 +346,13 @@ namespace WindowsIsland
             Banner.Height = 74 * k;
         }
 
-        // The pill's colors: plain black (the default), a see-through glass, or a gradient
+        // The pill's colors: plain black (the default) or a see-through glass
+        bool glassStyle; // Glass has no shadow behind it and a lighter blur: both are costly and show through the glass
+
         void ApplyIslandStyle()
         {
             string style = settings.IslandStyle ?? "Black";
+            glassStyle = string.Equals(style, "Glass", StringComparison.OrdinalIgnoreCase);
             Brush fill = Brushes.Black;
             Brush edge = Brushes.Transparent;
             double thickness = 0;
@@ -359,10 +362,6 @@ namespace WindowsIsland
                 edge = new SolidColorBrush(Color.FromArgb(0x59, 0xFF, 0xFF, 0xFF));
                 thickness = 1;
             }
-            else if (string.Equals(style, "Gradient", StringComparison.OrdinalIgnoreCase))
-                fill = new LinearGradientBrush(Color.FromRgb(0x6D, 0x28, 0xD9), Color.FromRgb(0xDB, 0x27, 0x77), 0);
-            else if (string.Equals(style, "Ocean", StringComparison.OrdinalIgnoreCase))
-                fill = new LinearGradientBrush(Color.FromRgb(0x0E, 0xA5, 0xE9), Color.FromRgb(0x1E, 0x3A, 0x8A), 0);
             Pill.Background = fill;
             Pill.BorderBrush = edge;
             Pill.BorderThickness = new Thickness(thickness);
