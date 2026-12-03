@@ -275,7 +275,7 @@ namespace WindowsIsland
         // True while the user is looking at or using the island, so an update restart waits.
         internal bool IsBusy
         {
-            get { return hovering || view == View.Banner || view == View.Permission || view == View.MusicExpanded || view == View.ClaudeExpanded || view == View.TimerExpanded || view == View.QuickExpanded || view == View.ClipboardExpanded || view == View.ReminderExpanded || view == View.SystemExpanded || view == View.ExternalExpanded; }
+            get { return hovering || view == View.Banner || view == View.Permission || view == View.MusicExpanded || view == View.ClaudeExpanded || view == View.TimerExpanded || view == View.QuickExpanded || view == View.ClipboardExpanded || view == View.ReminderExpanded || view == View.FavoritesExpanded || view == View.SystemExpanded || view == View.ExternalExpanded; }
         }
 
         void Enqueue(BannerItem item, bool always = false)

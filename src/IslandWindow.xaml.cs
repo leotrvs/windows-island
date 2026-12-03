@@ -11,8 +11,8 @@ namespace WindowsIsland
 {
     public partial class IslandWindow : Window
     {
-        enum View { Hidden, Minimal, MusicPeek, LevelMini, QuickExpanded, ClipboardExpanded, ReminderExpanded, Idle, MusicCompact, ClaudeCompact, CodexCompact, TimerCompact, BatteryCompact, ExternalCompact, SystemCompact, MusicExpanded, ClaudeExpanded, TimerExpanded, SystemExpanded, ExternalExpanded, Banner, Toast, Level, Permission }
-        enum Activity { None, Music, Claude, Codex, Timer, Battery, System, External, Quick, Clipboard, Reminder }
+        enum View { Hidden, Minimal, MusicPeek, LevelMini, QuickExpanded, ClipboardExpanded, ReminderExpanded, FavoritesExpanded, Idle, MusicCompact, ClaudeCompact, CodexCompact, TimerCompact, BatteryCompact, ExternalCompact, SystemCompact, MusicExpanded, ClaudeExpanded, TimerExpanded, SystemExpanded, ExternalExpanded, Banner, Toast, Level, Permission }
+        enum Activity { None, Music, Claude, Codex, Timer, Battery, System, External, Quick, Clipboard, Reminder, Favorites }
 
         static readonly Dictionary<View, Size> Sizes = new Dictionary<View, Size>
         {
@@ -34,6 +34,7 @@ namespace WindowsIsland
             [View.QuickExpanded] = new Size(372, 150),
             [View.ClipboardExpanded] = new Size(372, 150),
             [View.ReminderExpanded] = new Size(372, 206),
+            [View.FavoritesExpanded] = new Size(372, 150),
             [View.SystemExpanded] = new Size(372, 150),
             [View.ClaudeExpanded] = new Size(372, 156),
             [View.Banner] = new Size(352, 74),
@@ -132,6 +133,7 @@ namespace WindowsIsland
             panels[View.QuickExpanded] = QuickExpanded;
             panels[View.ClipboardExpanded] = ClipboardExpanded;
             panels[View.ReminderExpanded] = ReminderExpanded;
+            panels[View.FavoritesExpanded] = FavoritesExpanded;
             panels[View.SystemExpanded] = SystemExpanded;
             panels[View.MusicExpanded] = MusicExpanded;
             panels[View.ClaudeExpanded] = ClaudeExpanded;
@@ -591,7 +593,7 @@ namespace WindowsIsland
 
         static bool IsExpandedView(View value)
         {
-            return value == View.MusicExpanded || value == View.ClaudeExpanded || value == View.TimerExpanded || value == View.QuickExpanded || value == View.ClipboardExpanded || value == View.ReminderExpanded || value == View.SystemExpanded || value == View.ExternalExpanded || value == View.Banner || value == View.Permission;
+            return value == View.MusicExpanded || value == View.ClaudeExpanded || value == View.TimerExpanded || value == View.QuickExpanded || value == View.ClipboardExpanded || value == View.ReminderExpanded || value == View.FavoritesExpanded || value == View.SystemExpanded || value == View.ExternalExpanded || value == View.Banner || value == View.Permission;
         }
 
         void PlaceWindow()

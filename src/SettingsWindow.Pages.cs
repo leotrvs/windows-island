@@ -258,6 +258,25 @@ namespace WindowsIsland
                 else Toggle("\uE916", Strings.PageTimerLabel, hint, () => settings.PageTimer, v => settings.PageTimer = v, grip);
                 pageRows.Add(pageCard.Children[pageCard.Children.Count - 1]);
             }
+
+            // The shortcuts of the Favorites page: one row for each, and a button to add
+            if (settings.ShowFavorites)
+            {
+                foreach (System.Collections.Generic.KeyValuePair<string, string> item in IslandWindow.ParseFavorites(settings.Favorites))
+                {
+                    string entry = item.Key + "|" + item.Value;
+                    ActionRow("\uE74D", Strings.FavoritesRemove + " " + item.Key, () => { settings.Favorites.Remove(entry); Apply(); Dispatcher.BeginInvoke(new Action(Rebuild), DispatcherPriority.Background); }, true);
+                }
+                if (settings.Favorites.Count < 8)
+                    ActionRow("\uE710", Strings.FavoritesAdd, () =>
+                    {
+                        Microsoft.Win32.OpenFileDialog dialog = new Microsoft.Win32.OpenFileDialog { CheckFileExists = true, DereferenceLinks = false };
+                        if (dialog.ShowDialog(this) != true) return;
+                        string name = System.IO.Path.GetFileNameWithoutExtension(dialog.FileName).Replace("|", " ");
+                        settings.Favorites.Add(name + "|" + dialog.FileName); Apply();
+                        Dispatcher.BeginInvoke(new Action(Rebuild), DispatcherPriority.Background);
+                    });
+            }
         }
 
         // How the island looks: the theme, where it sits, the thin line when it is collapsed, the system monitor and the sizes.

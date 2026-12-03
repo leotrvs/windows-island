@@ -30,6 +30,7 @@ namespace WindowsIsland
                 else if (name == "Quick" && settings.PageQuick) pages.Add(Activity.Quick);
                 else if (name == "Clipboard" && settings.ClipboardHistory && clipboardList != null) pages.Add(Activity.Clipboard); // Only while the option is on
                 else if (name == "Reminders" && settings.ShowReminders && (reminders != null || reminderSample)) pages.Add(Activity.Reminder);
+                else if (name == "Favorites" && settings.ShowFavorites) pages.Add(Activity.Favorites);
             }
             return pages;
         }
@@ -51,12 +52,12 @@ namespace WindowsIsland
 
         static View ExpandedFor(Activity activity)
         {
-            return activity == Activity.Music ? View.MusicExpanded : activity == Activity.Timer ? View.TimerExpanded : activity == Activity.System ? View.SystemExpanded : activity == Activity.External ? View.ExternalExpanded : activity == Activity.Quick ? View.QuickExpanded : activity == Activity.Clipboard ? View.ClipboardExpanded : activity == Activity.Reminder ? View.ReminderExpanded : View.ClaudeExpanded;
+            return activity == Activity.Music ? View.MusicExpanded : activity == Activity.Timer ? View.TimerExpanded : activity == Activity.System ? View.SystemExpanded : activity == Activity.External ? View.ExternalExpanded : activity == Activity.Quick ? View.QuickExpanded : activity == Activity.Clipboard ? View.ClipboardExpanded : activity == Activity.Reminder ? View.ReminderExpanded : activity == Activity.Favorites ? View.FavoritesExpanded : View.ClaudeExpanded;
         }
 
         static Activity ActivityOf(View value)
         {
-            return value == View.MusicExpanded ? Activity.Music : value == View.TimerExpanded ? Activity.Timer : value == View.SystemExpanded ? Activity.System : value == View.ExternalExpanded ? Activity.External : value == View.QuickExpanded ? Activity.Quick : value == View.ClipboardExpanded ? Activity.Clipboard : value == View.ReminderExpanded ? Activity.Reminder : Activity.Claude;
+            return value == View.MusicExpanded ? Activity.Music : value == View.TimerExpanded ? Activity.Timer : value == View.SystemExpanded ? Activity.System : value == View.ExternalExpanded ? Activity.External : value == View.QuickExpanded ? Activity.Quick : value == View.ClipboardExpanded ? Activity.Clipboard : value == View.ReminderExpanded ? Activity.Reminder : value == View.FavoritesExpanded ? Activity.Favorites : Activity.Claude;
         }
 
         View? PickedPage()
