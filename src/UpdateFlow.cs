@@ -44,11 +44,21 @@ namespace WindowsIsland
         }
 
         // One look at a time: the tray menu, the Settings window and the hourly check that ask while it runs all wait for the same answer
+        // A good answer is kept for two minutes: the island and the Settings window show the same result at once instead of looking again
+        Tuple<UpdateResult, UpdateInfo> lastGood;
+        DateTime lastGoodAt = DateTime.MinValue;
+
         async Task<Tuple<UpdateResult, UpdateInfo>> SharedCheckAsync()
         {
+            if (lastGood != null && DateTime.UtcNow - lastGoodAt < TimeSpan.FromMinutes(2)) return lastGood;
             if (inflight == null) inflight = Updater.CheckAsync();
             Task<Tuple<UpdateResult, UpdateInfo>> task = inflight;
-            try { return await task; }
+            try
+            {
+                Tuple<UpdateResult, UpdateInfo> result = await task;
+                if (result.Item1 != UpdateResult.Failed) { lastGood = result; lastGoodAt = DateTime.UtcNow; }
+                return result;
+            }
             finally { if (inflight == task) inflight = null; }
         }
 
