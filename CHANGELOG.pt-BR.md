@@ -2,6 +2,11 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## 4.9.0
+
+- **Estilos da ilha:** Ajustes → Aparência → Estilo da ilha: Preto (padrão), Vidro, Gradiente ou Oceano
+- **Falhas na leitura do Claude são registradas:** quando a leitura das sessões do Claude falha repetidamente, isso vai para o `crash.log` no máximo uma vez por hora, em vez de falhar em silêncio
+
 ## 4.8.1
 
 - **Troca de música sem texto sobreposto:** trocar de música rápido não deixa mais o título e o artista antigos aparecendo atrás dos novos; o texto antigo some primeiro e só então o novo entra
