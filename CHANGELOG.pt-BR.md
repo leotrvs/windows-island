@@ -2,6 +2,10 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## 4.10.2
+
+- **Previsão do limite:** o aviso "no ritmo atual" não prevê mais o limite acabando amanhã depois de um pico curto no começo da semana; longe do limite a previsão segue o seu ritmo na janela inteira, e uma janela nova não é projetada a partir dos primeiros minutos. O aviso semanal também aparece só uma vez por semana
+
 ## 4.10.1
 
 - **Ajustes, Essenciais:** o estilo da ilha e a página Favoritos agora aparecem no grupo Essenciais dos Ajustes

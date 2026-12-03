@@ -141,5 +141,22 @@ namespace WindowsIsland.Tests
             Assert.False(LimitMath.ShouldAnnounceForecast(at, at.AddDays(3), LimitMath.OncePerWindow));
             Assert.True(LimitMath.ShouldAnnounceForecast(null, at, LimitMath.OncePerWindow));
         }
+
+        [Fact]
+        public void ALowWeeklyUseWithAShortBurstDoesNotForecastTheLimitTomorrow()
+        {
+            // 3 days into the week at 5%, with 1 point gained in the last 15 minutes: the pace over the week is tiny.
+            var samples = new System.Collections.Generic.List<LimitMath.Sample>();
+            for (int m = 60; m >= 0; m -= 5)
+                samples.Add(new LimitMath.Sample { Time = Now.AddMinutes(-m), Percent = m > 15 ? 4 : 5 });
+            Assert.Null(LimitMath.Forecast(5, Now.AddDays(4), 168, samples, Now));
+        }
+
+        [Fact]
+        public void ANewWindowIsNotProjectedFromItsFirstMinutes()
+        {
+            // 20 minutes into the 5-hour window the average says nothing yet.
+            Assert.Null(LimitMath.Forecast(30, Now.AddMinutes(280), 5, Climb(0, 30, 20), Now));
+        }
     }
 }
