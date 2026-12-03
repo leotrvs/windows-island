@@ -45,6 +45,22 @@ namespace WindowsIsland
             };
         }
 
+        static readonly System.Collections.Generic.Dictionary<string, DateTime> lastLogged = new System.Collections.Generic.Dictionary<string, DateTime>();
+        static readonly TimeSpan RepeatWindow = TimeSpan.FromHours(1);
+
+        // For failures that are retried on a timer: writes the same failure once an hour instead of every tick
+        public static void LogThrottled(string where, Exception error)
+        {
+            string key = where + "|" + (error == null ? "" : error.GetType().Name + ":" + error.Message);
+            lock (lastLogged)
+            {
+                DateTime last;
+                if (lastLogged.TryGetValue(key, out last) && DateTime.Now - last < RepeatWindow) return;
+                lastLogged[key] = DateTime.Now;
+            }
+            Log(where, error);
+        }
+
         public static void Log(string where, Exception error)
         {
             try
