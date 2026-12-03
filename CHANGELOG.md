@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.8.1
+
+- **Song change, clean text:** changing songs quickly no longer leaves the old title and artist showing behind the new ones; the old text fades out first and only then the new one comes in
+
 ## 4.8.0
 
 - **Click the song to open the player:** on the expanded music page, a click on the cover, title or artist brings Spotify (or the browser or app that is playing) to the front, restoring it if it is minimized. A click on the controls still controls the music
