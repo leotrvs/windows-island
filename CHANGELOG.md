@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.10.1
+
+- **Settings, Essentials:** the island style and the Favorites page are now in the Essentials group of Settings
+
 ## 4.10.0
 
 - **Favorites page:** a new page with shortcuts you choose in Settings. Off by default

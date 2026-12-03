@@ -2,6 +2,10 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## 4.10.1
+
+- **Ajustes, Essenciais:** o estilo da ilha e a página Favoritos agora aparecem no grupo Essenciais dos Ajustes
+
 ## 4.10.0
 
 - **Página Favoritos:** uma página nova com atalhos escolhidos em Ajustes. Desligada por padrão
