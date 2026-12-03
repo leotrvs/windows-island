@@ -268,6 +268,10 @@ namespace WindowsIsland
             Segmented("\uE790", Strings.MenuTheme, new[] { Strings.ThemeAuto, Strings.ThemeDark, Strings.ThemeLight },
                 () => Math.Max(0, Array.FindIndex(themeValues, v => string.Equals(v, settings.Theme, StringComparison.OrdinalIgnoreCase))),
                 i => { settings.Theme = themeValues[i]; Dispatcher.BeginInvoke(new Action(ChangeTheme), DispatcherPriority.Background); });
+            string[] styleValues = { "Black", "Glass", "Gradient", "Ocean" };
+            Segmented("\uE790", Strings.IslandStyleLabel, new[] { Strings.StyleBlack, Strings.StyleGlass, Strings.StyleGradient, Strings.StyleOcean },
+                () => Math.Max(0, Array.FindIndex(styleValues, v => string.Equals(v, settings.IslandStyle, StringComparison.OrdinalIgnoreCase))),
+                i => settings.IslandStyle = styleValues[i]);
             Segmented("\uE745", Strings.MenuPosition, new[] { Strings.MenuTop, Strings.MenuBottom },
                 () => string.Equals(settings.Position, "Bottom", StringComparison.OrdinalIgnoreCase) ? 1 : 0,
                 i => settings.Position = i == 1 ? "Bottom" : "Top");
