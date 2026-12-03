@@ -37,7 +37,7 @@ foreach ($file in $files) {
 if (-not $Staged) {
     $emails = git log --format='%ae%n%ce' | Sort-Object -Unique
     foreach ($email in $emails) {
-        if ($email -notmatch '@users\.noreply\.github\.com$|^noreply@github\.com$') { $problems += "commit identity is not a noreply address" }
+        if ($email -notmatch '@users\.noreply\.github\.com$|^noreply@github\.com$|^noreply@anthropic\.com$') { $problems += "commit identity is not a noreply address" }
     }
     $messages = git log --format='%an%n%cn%n%B' | Out-String
     foreach ($pattern in $patterns) {
