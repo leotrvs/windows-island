@@ -90,6 +90,11 @@ namespace WindowsIsland
             Toggle("img:claude", Strings.MenuClaude, null, () => settings.ShowClaude, v => settings.ShowClaude = v);
             Toggle("\uE7E7", Strings.MenuNotifications, null, () => settings.ShowNotifications, v => settings.ShowNotifications = v);
             Toggle("\uE720", Strings.MenuPrivacyDots, null, () => settings.ShowPrivacyDots, v => settings.ShowPrivacyDots = v);
+            Toggle("\uE734", Strings.PageFavoritesLabel, Strings.HintFavorites, () => settings.ShowFavorites, v => settings.ShowFavorites = v);
+            string[] styleValues = { "Black", "Glass", "Gradient", "Ocean" };
+            Segmented("\uE790", Strings.IslandStyleLabel, new[] { Strings.StyleBlack, Strings.StyleGlass, Strings.StyleGradient, Strings.StyleOcean },
+                () => Math.Max(0, Array.FindIndex(styleValues, v => string.Equals(v, settings.IslandStyle, StringComparison.OrdinalIgnoreCase))),
+                i => settings.IslandStyle = styleValues[i]);
             Toggle("\uE7E8", Strings.MenuStartup, null, () => settings.StartWithWindows, v => settings.StartWithWindows = v);
 
             // Not part of the list: a row of its own, split in two (more settings | updates)
