@@ -10,6 +10,7 @@ if (-not $version) { throw 'Version not found in src\WindowsIsland.csproj.' }
 
 if (git -C $root status --porcelain) { throw 'The working tree has uncommitted changes.' }
 & (Join-Path $PSScriptRoot 'check-leaks.ps1')
+if ($LASTEXITCODE -ne 0) { throw 'check-leaks.ps1 blocked the release. Fix what it lists first.' }
 
 $out = Join-Path $root 'bin\release'
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
