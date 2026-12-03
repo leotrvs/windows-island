@@ -613,8 +613,6 @@ namespace WindowsIsland
         public static string IslandStyleLabel => T("Island style", "Estilo da ilha", "Estilo de la isla", "Стиль острова");
         public static string StyleBlack => T("Black", "Preto", "Negro", "Чёрный");
         public static string StyleGlass => T("Glass", "Vidro", "Cristal", "Стекло");
-        public static string StyleGradient => T("Gradient", "Gradiente", "Degradado", "Градиент");
-        public static string StyleOcean => T("Ocean", "Oceano", "Océano", "Океан");
         public static string BannerSmall => T("Small", "Pequeno", "Pequeño", "Малый");
         public static string BannerNormal => T("Normal", "Normal", "Normal", "Обычный");
 

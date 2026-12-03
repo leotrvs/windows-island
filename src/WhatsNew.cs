@@ -7,8 +7,8 @@ namespace WindowsIsland
     // On each release that has something worth telling: change Key and Version and the text below (and CHANGELOG.md and CHANGELOG.pt-BR.md).
     static class WhatsNew
     {
-        public const string Key = "4.6";       // The release the card is about: dismissed once per Key
-        public const string Version = "4.6.0"; // Shown in the title
+        public const string Key = "4.11";       // The release the card is about: dismissed once per Key
+        public const string Version = "4.11.0"; // Shown in the title
 
         public static string Title { get { return Strings.T("What's new in version " + Version, "Novidades da versão " + Version, "Novedades de la versión " + Version, "Что нового в версии " + Version); } }
 
@@ -18,21 +18,18 @@ namespace WindowsIsland
             {
                 return new[]
                 {
-                    new[] { Strings.T("The song's name on the island", "O nome da música na ilha", "El nombre de la canción en la isla", "Название песни на острове"),
-                            Strings.T("When the song changes, the cover and the name slide to the side, and the name shows for a moment. Settings can keep it always visible.",
-                                      "Quando a música muda, a capa e o nome deslizam para o lado, e o nome aparece por um momento. Nos Ajustes dá para deixá-lo sempre visível.",
-                                      "Cuando cambia la canción, la portada y el nombre se deslizan al lado, y el nombre se muestra un momento. En Ajustes puedes dejarlo siempre visible.",
-                                      "При смене песни обложка и название сдвигаются в сторону, и название ненадолго появляется. В настройках его можно оставить всегда.") },
-                    new[] { Strings.T("Pages come in one by one", "As páginas entram uma a uma", "Las páginas entran una a una", "Страницы появляются по очереди"),
-                            Strings.T("When the island opens, each row of the page comes in a little after the one before.",
-                                      "Quando a ilha abre, cada linha da página entra um pouco depois da anterior.",
-                                      "Cuando la isla se abre, cada fila de la página entra un poco después de la anterior.",
-                                      "Когда остров открывается, каждая строка страницы появляется чуть позже предыдущей.") },
-                    new[] { Strings.T("Thin line and a timer ring", "Linha fina e anel do timer", "Línea fina y anillo del temporizador", "Тонкая линия и кольцо таймера"),
-                            Strings.T("A maximized window now gets the thin line by default, and the timer pill has a ring that fades as time runs out.",
-                                      "Com uma janela maximizada a ilha vira a linha fina por padrão, e a pílula do timer tem um anel que some conforme o tempo acaba.",
-                                      "Con una ventana maximizada la isla es la línea fina por defecto, y la píldora del temporizador tiene un anillo que se apaga con el tiempo.",
-                                      "С развёрнутым окном остров по умолчанию становится тонкой линией, а у таймера есть кольцо, которое гаснет со временем.") },
+                    new[] { Strings.T("Favorites page","Página de favoritos","Página de favoritos","Страница избранного"),
+                            Strings.T("Shortcuts to apps, files and folders, one click away. Turn it on in Settings.","Atalhos para apps, arquivos e pastas, a um clique. Ligue nos Ajustes.","Atajos a apps, archivos y carpetas, a un clic. Actívala en Ajustes.","Ярлыки приложений, файлов и папок в один клик. Включите в настройках.") },
+                    new[] { Strings.T("Island style: Black or Glass","Estilo da ilha: Preto ou Vidro","Estilo de la isla: Negro o Cristal","Стиль острова: чёрный или стекло"),
+                            Strings.T("Choose how the island looks in Settings, Essentials.","Escolha o visual da ilha nos Ajustes, em Essenciais.","Elige el aspecto de la isla en Ajustes, Esenciales.","Выберите вид острова в настройках, в разделе «Основные».") },
+                    new[] { Strings.T("Reminders","Lembretes","Recordatorios","Напоминания"),
+                            Strings.T("A page where you type 'call John 3pm' and the island tells you then, with other days and a field for when.","Uma página onde você digita 'ligar pro João 15h' e a ilha avisa na hora, com outros dias e um campo para quando.","Una página donde escribes 'llamar a Juan 15h' y la isla te avisa a la hora, con otros días y un campo para cuándo.","Страница, где вы пишете «позвонить Ивану в 15:00», и остров напомнит в нужное время.") },
+                    new[] { Strings.T("Click the song to open the player","Clique na música para abrir o player","Clic en la canción para abrir el reproductor","Нажмите на песню, чтобы открыть плеер"),
+                            Strings.T("On the music page, a click on the cover or the name brings Spotify, or whatever is playing, to the front.","Na página de música, um clique na capa ou no nome traz o Spotify, ou o que estiver tocando, para a frente.","En la página de música, un clic en la portada o el nombre trae Spotify, o lo que suene, al frente.","На странице музыки щелчок по обложке или названию выводит Spotify или другой плеер на передний план.") },
+                    new[] { Strings.T("Limit forecast and today's summary","Previsão do limite e resumo do dia","Previsión del límite y resumen del día","Прогноз лимита и итог дня"),
+                            Strings.T("The island says when the limit will run out at this pace, and the Claude page shows the sessions and time worked today.","A ilha avisa quando o limite acaba no ritmo atual, e a página do Claude mostra as sessões e o tempo trabalhado hoje.","La isla avisa cuándo se agota el límite a este ritmo, y la página de Claude muestra las sesiones y el tiempo de hoy.","Остров сообщает, когда лимит закончится при таком темпе, а страница Claude показывает сессии и время за день.") },
+                    new[] { Strings.T("Automatic updates and fixes","Atualização automática e correções","Actualización automática y correcciones","Автообновление и исправления"),
+                            Strings.T("The app finds new versions by itself, the song text no longer overlaps, and the weekly limit alert no longer repeats.","O app acha as versões novas sozinho, o texto da música não se sobrepõe mais e o aviso do limite semanal não se repete.","La app encuentra versiones nuevas sola, el texto de la canción ya no se superpone y el aviso del límite semanal no se repite.","Приложение само находит новые версии, текст песни больше не накладывается, а оповещение о недельном лимите не повторяется.") },
                 };
             }
         }
