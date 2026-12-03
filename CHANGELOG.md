@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.11.0
+
+- **What's new card:** Settings shows a card with the news since 4.7
+- **Island style:** only Black and Glass are kept (Gradient and Ocean are gone)
+- **Lighter page transitions**
+
 ## 4.10.2
 
 - **Limit forecast:** the "at this pace" warning no longer predicts the limit running out tomorrow after a short burst early in the week; far from the limit the forecast now follows your pace over the whole window, and a new window is not projected from its first minutes. The weekly warning is also shown once per week

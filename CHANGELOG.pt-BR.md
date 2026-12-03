@@ -2,6 +2,12 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## 4.11.0
+
+- **Card de novidades:** os Ajustes mostram um card com as novidades desde a 4.7
+- **Estilo da ilha:** só Preto e Vidro ficam (Gradiente e Oceano saíram)
+- **Transições de página mais leves**
+
 ## 4.10.2
 
 - **Previsão do limite:** o aviso "no ritmo atual" não prevê mais o limite acabando amanhã depois de um pico curto no começo da semana; longe do limite a previsão segue o seu ritmo na janela inteira, e uma janela nova não é projetada a partir dos primeiros minutos. O aviso semanal também aparece só uma vez por semana
