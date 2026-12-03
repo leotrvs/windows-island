@@ -8,7 +8,7 @@ namespace WindowsIsland
     static class WhatsNew
     {
         public const string Key = "4.11";       // The release the card is about: dismissed once per Key
-        public const string Version = "4.11.0"; // Shown in the title
+        public const string Version = "4.11.1"; // Shown in the title
 
         public static string Title { get { return Strings.T("What's new in version " + Version, "Novidades da versão " + Version, "Novedades de la versión " + Version, "Что нового в версии " + Version); } }
 
