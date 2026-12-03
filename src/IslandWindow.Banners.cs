@@ -222,6 +222,9 @@ namespace WindowsIsland
         internal void ShowQuestion(string title, string body, Action yes)
         {
             BannerItem item = new BannerItem { App = Installer.Name, Title = title, Subtitle = body, Seconds = 30, Glyph = "\uE896", GlyphBrush = Green, OnClick = yes };
+            // It replaces the "looking for updates" banner (which stays up to 30 seconds) instead of waiting behind it
+            banners.Clear();
+            bannerUntil = DateTime.MinValue;
             Enqueue(item, true);
         }
 

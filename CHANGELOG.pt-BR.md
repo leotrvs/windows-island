@@ -2,6 +2,10 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## Unreleased
+
+- **Atualização encontrada aparece na hora:** ao pedir à ilha para procurar atualização, a resposta substitui o "Procurando atualizações..." na hora, sem esperar atrás dele, e um resultado já encontrado (por exemplo nos Ajustes) é reaproveitado por dois minutos em vez de procurar de novo
+
 ## 4.11.0
 
 - **Card de novidades:** os Ajustes mostram um card com as novidades desde a 4.7
