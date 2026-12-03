@@ -188,9 +188,10 @@ namespace WindowsIsland
                 dispatcher.BeginInvoke(new Action(() => Apply(sessions, usage)));
                 MaybeProbe(ProbeInterval, ProbeInterval);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // Tried again on the next tick.
+                // Tried again on the next tick; the failure is written to the log at most once an hour.
+                Diagnostics.LogThrottled("Reading Claude sessions", ex);
             }
             finally
             {
