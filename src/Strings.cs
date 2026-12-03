@@ -610,9 +610,6 @@ namespace WindowsIsland
         public static string LanguageLabel => T("Language", "Idioma", "Idioma", "Язык");
         public static string LanguageAuto => T("Auto", "Auto", "Auto", "Авто");
         public static string BannerSizeLabel => T("Alert size", "Tamanho dos avisos", "Tamaño de los avisos", "Размер оповещений");
-        public static string IslandStyleLabel => T("Island style", "Estilo da ilha", "Estilo de la isla", "Стиль острова");
-        public static string StyleBlack => T("Black", "Preto", "Negro", "Чёрный");
-        public static string StyleGlass => T("Glass", "Vidro", "Cristal", "Стекло");
         public static string BannerSmall => T("Small", "Pequeno", "Pequeño", "Малый");
         public static string BannerNormal => T("Normal", "Normal", "Normal", "Обычный");
 

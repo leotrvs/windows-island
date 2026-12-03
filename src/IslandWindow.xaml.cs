@@ -185,7 +185,6 @@ namespace WindowsIsland
 
             ApplyTexts();
             ApplyBannerSize();
-            ApplyIslandStyle();
 
             monitorTimer.Tick += (s, e) => { if (view == View.SystemCompact) UpdateSystemMonitor(); else UpdateThinGauges(); };
             Pill.PreviewMouseLeftButtonDown += (s, e) => { dragStart = e.GetPosition(this); suppressClick = false; };
@@ -347,31 +346,10 @@ namespace WindowsIsland
         }
 
         // The pill's colors: plain black (the default) or a see-through glass
-        bool glassStyle; // Glass has no shadow behind it and a lighter blur: both are costly and show through the glass
-
-        void ApplyIslandStyle()
-        {
-            string style = settings.IslandStyle ?? "Black";
-            glassStyle = string.Equals(style, "Glass", StringComparison.OrdinalIgnoreCase);
-            Brush fill = Brushes.Black;
-            Brush edge = Brushes.Transparent;
-            double thickness = 0;
-            if (string.Equals(style, "Glass", StringComparison.OrdinalIgnoreCase))
-            {
-                fill = new SolidColorBrush(Color.FromArgb(0xB8, 0x14, 0x14, 0x18));
-                edge = new SolidColorBrush(Color.FromArgb(0x59, 0xFF, 0xFF, 0xFF));
-                thickness = 1;
-            }
-            Pill.Background = fill;
-            Pill.BorderBrush = edge;
-            Pill.BorderThickness = new Thickness(thickness);
-        }
-
         public void SettingsChanged()
         {
             ApplyTexts();
             ApplyBannerSize();
-            ApplyIslandStyle();
             UpdateTimerPage();
             UpdatePrivacy();
             UpdateCodex();

@@ -20,8 +20,6 @@ namespace WindowsIsland
                 {
                     new[] { Strings.T("Favorites page","Página de favoritos","Página de favoritos","Страница избранного"),
                             Strings.T("Shortcuts to apps, files and folders, one click away. Turn it on in Settings.","Atalhos para apps, arquivos e pastas, a um clique. Ligue nos Ajustes.","Atajos a apps, archivos y carpetas, a un clic. Actívala en Ajustes.","Ярлыки приложений, файлов и папок в один клик. Включите в настройках.") },
-                    new[] { Strings.T("Island style: Black or Glass","Estilo da ilha: Preto ou Vidro","Estilo de la isla: Negro o Cristal","Стиль острова: чёрный или стекло"),
-                            Strings.T("Choose how the island looks in Settings, Essentials.","Escolha o visual da ilha nos Ajustes, em Essenciais.","Elige el aspecto de la isla en Ajustes, Esenciales.","Выберите вид острова в настройках, в разделе «Основные».") },
                     new[] { Strings.T("Reminders","Lembretes","Recordatorios","Напоминания"),
                             Strings.T("A page where you type 'call John 3pm' and the island tells you then, with other days and a field for when.","Uma página onde você digita 'ligar pro João 15h' e a ilha avisa na hora, com outros dias e um campo para quando.","Una página donde escribes 'llamar a Juan 15h' y la isla te avisa a la hora, con otros días y un campo para cuándo.","Страница, где вы пишете «позвонить Ивану в 15:00», и остров напомнит в нужное время.") },
                     new[] { Strings.T("Click the song to open the player","Clique na música para abrir o player","Clic en la canción para abrir el reproductor","Нажмите на песню, чтобы открыть плеер"),
