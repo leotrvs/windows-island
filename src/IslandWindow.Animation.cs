@@ -98,7 +98,7 @@ namespace WindowsIsland
 
             // A soft shadow only while expanded; a compact island has none, so clicks around it pass through.
             double expansion = Math.Clamp((h - 44) / 60, 0, 1) * visible;
-            if (expansion > 0.01)
+            if (expansion > 0.01 && !glassStyle)
             {
                 shadow.Opacity = 0.55 * expansion;
                 if (Pill.Effect == null) Pill.Effect = shadow;
@@ -136,7 +136,7 @@ namespace WindowsIsland
                 if (pair.Key == View.MusicExpanded || pair.Key == View.ClaudeExpanded || pair.Key == View.TimerExpanded || pair.Key == View.QuickExpanded || pair.Key == View.ClipboardExpanded || pair.Key == View.ReminderExpanded || pair.Key == View.FavoritesExpanded || pair.Key == View.SystemExpanded || pair.Key == View.ExternalExpanded)
                     Cascade(panel, incoming, bottom, opacity);
 
-                double blur = (1 - opacity) * 12;
+                double blur = glassStyle ? 0 : (1 - opacity) * 6; // Blurring a whole page every frame is the costliest part of a page change
                 BlurEffect effect = panel.Effect as BlurEffect;
                 if (blur < 0.4)
                 {
