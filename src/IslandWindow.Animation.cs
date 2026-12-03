@@ -133,7 +133,7 @@ namespace WindowsIsland
                 if (pair.Key == View.MusicCompact) panel.Width = Math.Max(90, Math.Min(w, 236)); // The cover and the equalizer stay at the island's edges while it grows and shrinks
                 Canvas.SetLeft(panel, (w - panel.Width) / 2);
                 Canvas.SetTop(panel, (bottom ? h - panel.Height : 0) + slide);
-                if (pair.Key == View.MusicExpanded || pair.Key == View.ClaudeExpanded || pair.Key == View.TimerExpanded || pair.Key == View.QuickExpanded || pair.Key == View.ClipboardExpanded || pair.Key == View.ReminderExpanded || pair.Key == View.SystemExpanded || pair.Key == View.ExternalExpanded)
+                if (pair.Key == View.MusicExpanded || pair.Key == View.ClaudeExpanded || pair.Key == View.TimerExpanded || pair.Key == View.QuickExpanded || pair.Key == View.ClipboardExpanded || pair.Key == View.ReminderExpanded || pair.Key == View.FavoritesExpanded || pair.Key == View.SystemExpanded || pair.Key == View.ExternalExpanded)
                     Cascade(panel, incoming, bottom, opacity);
 
                 double blur = (1 - opacity) * 12;
@@ -279,6 +279,12 @@ namespace WindowsIsland
             if (presence[ClipboardExpanded].Value > 0.01)
             {
                 UpdateClipboard(false);
+                keepGoing = true;
+            }
+
+            if (presence[FavoritesExpanded].Value > 0.01)
+            {
+                UpdateFavorites(false);
                 keepGoing = true;
             }
 

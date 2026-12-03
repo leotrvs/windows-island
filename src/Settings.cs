@@ -73,9 +73,9 @@ namespace WindowsIsland
         public bool PageTimer { get; set; } = true;
         public bool PageSystem { get; set; } = true;
         public bool PageQuick { get; set; } = true;     // The shortcuts page: mute the microphone or speakers, screenshot, volume
-        public string PageOrder { get; set; } = "Music,Claude,System,Timer,Quick,Clipboard,Reminders"; // The order of the pages when the island is open
+        public string PageOrder { get; set; } = "Music,Claude,System,Timer,Quick,Clipboard,Reminders,Favorites"; // The order of the pages when the island is open
 
-        public static readonly string[] PageNames = { "Music", "Claude", "System", "Timer", "Quick", "Clipboard", "Reminders" }; // Clipboard shows only while ClipboardHistory is on, Reminders while ShowReminders is on
+        public static readonly string[] PageNames = { "Music", "Claude", "System", "Timer", "Quick", "Clipboard", "Reminders", "Favorites" }; // Clipboard shows only while ClipboardHistory is on, Reminders while ShowReminders is on
 
         // The saved order, with anything missing or unknown fixed: every page exactly once.
         public System.Collections.Generic.List<string> PageOrderList()
@@ -118,6 +118,8 @@ namespace WindowsIsland
         public int ClipboardForgetMinutes { get; set; } = 5;  // Each text is forgotten after this long: 1, 5, 15 or 60
         public bool ShowDownloadAlerts { get; set; } = true;  // "Download complete" for a big file in the Downloads folder (names and sizes only, never the content)
         public int DownloadMinMb { get; set; } = 50;          // Only files at least this big: 10, 50, 100 or 500
+        public bool ShowFavorites { get; set; } = false;      // The Favorites page: shortcuts to apps and folders the person picked (off by default)
+        public System.Collections.Generic.List<string> Favorites { get; set; } = new System.Collections.Generic.List<string>(); // "Name|Path" entries
         public bool ShowReminders { get; set; } = true;       // The Reminders page: type "call John 3pm" and the island tells you then (kept only in reminders.json on this PC)
         public bool ShowNotifications { get; set; } = true; // Reads notification content: on by default, asked again in the welcome
         public bool HideInFullscreen { get; set; } = true;
@@ -192,6 +194,7 @@ namespace WindowsIsland
         // The file is hand-editable, so values are kept within sensible bounds.
         Settings Sanitized()
         {
+            if (Favorites == null) Favorites = new System.Collections.Generic.List<string>();
             if (!string.Equals(IdleStyle, "Line", StringComparison.OrdinalIgnoreCase)) IdleStyle = "Pill";
             if (!string.Equals(MaximizedMode, "Normal", StringComparison.OrdinalIgnoreCase) && !string.Equals(MaximizedMode, "Hidden", StringComparison.OrdinalIgnoreCase)) MaximizedMode = "Thin";
             if (!string.Equals(SettingsMode, "Advanced", StringComparison.OrdinalIgnoreCase)) SettingsMode = "Essentials";

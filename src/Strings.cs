@@ -655,6 +655,11 @@ namespace WindowsIsland
         public static string SampleDownloadName => T("holiday-photos-2026.zip", "fotos-das-ferias-2026.zip", "fotos-de-vacaciones-2026.zip", "holiday-photos-2026.zip");
 
         // Reminders
+        public static string PageFavoritesLabel => T("Favorites page", "Página de favoritos", "Página de favoritos", "Страница избранного");
+        public static string FavoritesEmpty => T("Add apps and folders in Settings", "Adicione apps e pastas nos Ajustes", "Añade apps y carpetas en los Ajustes", "Добавьте приложения и папки в настройках");
+        public static string FavoritesAdd => T("Add a favorite…", "Adicionar um favorito…", "Añadir un favorito…", "Добавить в избранное…");
+        public static string FavoritesRemove => T("Remove", "Remover", "Quitar", "Убрать");
+        public static string HintFavorites => T("Shortcuts to apps, files and folders, one click away (up to 8)", "Atalhos para apps, arquivos e pastas, a um clique (até 8)", "Atajos a apps, archivos y carpetas, a un clic (hasta 8)", "Ярлыки приложений, файлов и папок в один клик (до 8)");
         public static string PageRemindersLabel => T("Reminders page", "Página de lembretes", "Página de recordatorios", "Страница напоминаний");
         public static string HintReminders => T("Type something like \"call John 3pm\" or \"in 20 min stretch\" on the Reminders page and the island tells you then. Reminders stay only on this PC, in a small file (reminders.json), and are never sent anywhere",
             "Digite algo como \"ligar pro João 15h\" ou \"em 20 min alongar\" na página de lembretes e a ilha avisa na hora. Os lembretes ficam só neste PC, em um arquivo pequeno (reminders.json), e nunca são enviados",

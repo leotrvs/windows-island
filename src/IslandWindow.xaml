@@ -445,6 +445,22 @@
 
                 <!-- Reminders, expanded: two fields (what, and when: "amanhã 15h", "sexta 10h", "28/11 14h"), a line that says
                      both can also go together in the first one, and the next reminders, each with an x -->
+                <!-- Favorites, expanded: the shortcuts the person chose in Settings -->
+                <Grid x:Name="FavoritesExpanded" Width="372" Height="150">
+                    <Grid Margin="20,12,20,20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Orientation="Horizontal" Height="20" VerticalAlignment="Center">
+                            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE734;" FontSize="12" Foreground="{StaticResource Secondary}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="FavoritesTitleText" Style="{StaticResource Caption}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <WrapPanel x:Name="FavoritesList" Grid.Row="1" Margin="0,8,0,0" VerticalAlignment="Top"/>
+                        <TextBlock x:Name="FavoritesEmptyText" Grid.Row="1" Style="{StaticResource Caption}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                    </Grid>
+                </Grid>
+
                 <Grid x:Name="ReminderExpanded" Width="372" Height="206">
                     <Grid Margin="20,12,20,20">
                         <Grid.RowDefinitions>
