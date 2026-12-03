@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.9.0
+
+- **Island styles:** Settings → Appearance → Island style: Black (default), Glass, Gradient or Ocean
+- **Claude read failures are logged:** when reading the Claude sessions keeps failing, it is written to `crash.log` at most once an hour, instead of failing silently
+
 ## 4.8.1
 
 - **Song change, clean text:** changing songs quickly no longer leaves the old title and artist showing behind the new ones; the old text fades out first and only then the new one comes in
