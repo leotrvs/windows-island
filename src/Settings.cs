@@ -65,7 +65,6 @@ namespace WindowsIsland
         public bool CodexBanners { get; set; } = true;
         public string Language { get; set; } = "Auto";   // Auto follows Windows; or en, pt, es, ru
         public string BannerSize { get; set; } = "Small"; // Small or Normal
-        public string IslandStyle { get; set; } = "Black"; // The pill's look: Black, Glass, Gradient or Ocean
         public string RingColor { get; set; } = "Blue";  // Usage rings: Blue, Green or Purple
         // Which pages the expanded island offers (scroll or click the dots to switch between them)
         public bool PageMusic { get; set; } = true;
