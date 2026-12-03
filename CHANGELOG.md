@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 4.11.1
 
+- **Island style removed:** Glass is gone too, so the island is only black
 - **Update found shows at once:** when you ask the island to look for an update, the answer replaces "Looking for updates..." right away instead of waiting behind it, and an answer already found (for example in Settings) is reused for two minutes instead of looking again
 
 ## 4.11.0
