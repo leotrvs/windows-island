@@ -212,6 +212,7 @@ namespace WindowsIsland
         public static string PermissionPartial => T("Answer this one in Claude.", "Responda esta no Claude.", "Responde esta en Claude.", "Ответьте на это в Claude.");
         public static string PermissionScroll => T("Long: scroll to read it all.", "Longo: role para ler tudo.", "Largo: desplázate para leerlo todo.", "Длинно: прокрутите, чтобы прочитать.");
         public static string PermissionCheck => T("Not sure? Check it in Claude.", "Em dúvida? Confira no Claude.", "¿Dudas? Compruébalo en Claude.", "Не уверены? Проверьте в Claude.");
+        public static string SettingsNoResults => T("Nothing found", "Nada encontrado", "No se encontró nada", "Ничего не найдено");
         public static string MenuPermissionPrompts => T("Answer permissions on the island", "Responder permissões pela ilha", "Responder permisos en la isla", "Отвечать на разрешения на острове");
         public static string HintPermissionPrompts => T("Experimental. Shows Allow and Deny for Claude Code permission requests. Turns on the local API",
                                     "Experimental. Mostra Permitir e Negar nos pedidos de permissão do Claude Code. Liga a API local",
