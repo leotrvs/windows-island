@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.11.2
+
+- **Settings search:** it understands synonyms (for example "aceitar" finds the permission settings) and shows "Nothing found" when there is no match
+
 ## 4.11.1
 
 - **Island style removed:** Glass is gone too, so the island is only black
