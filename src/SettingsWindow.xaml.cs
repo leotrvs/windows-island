@@ -278,23 +278,34 @@ namespace WindowsIsland
             filter = (SearchBox.Text ?? "").Trim();
             searching = filter.Length > 0;
             Build(searching ? AllTabs : tab);
-            if (searching) ApplyFilter();
+            noResults = null;
+            if (searching)
+            {
+                noResults = new TextBlock { Text = Strings.SettingsNoResults, Foreground = (Brush)FindResource("Secondary"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 24, 0, 24), Visibility = Visibility.Collapsed };
+                Content.Children.Add(noResults);
+                ApplyFilter();
+            }
             FitSoon();
         }
 
         // Searching: every row is built as usual, then the ones that do not match are hidden (and the cards and folds that
         // end up empty). The rows carry their label and hint in their Tag.
+        TextBlock noResults; // "Nothing found", shown while the search hides every row
+
         void ApplyFilter()
         {
+            bool found = false;
             for (int i = 0; i < Content.Children.Count; i++)
             {
                 Border border = Content.Children[i] as Border;
                 StackPanel inner = border == null ? null : border.Child as StackPanel;
                 if (inner == null) continue;
                 bool any = FilterPanel(inner);
+                found |= any;
                 border.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
                 if (i > 0 && Content.Children[i - 1] is TextBlock) Content.Children[i - 1].Visibility = any ? Visibility.Visible : Visibility.Collapsed;
             }
+            if (noResults != null) noResults.Visibility = found ? Visibility.Collapsed : Visibility.Visible;
         }
 
         bool FilterPanel(StackPanel panel)
@@ -321,8 +332,31 @@ namespace WindowsIsland
             if (filter.Length == 0) return true;
             CompareInfo compare = CultureInfo.CurrentCulture.CompareInfo;
             const CompareOptions options = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
-            return (label != null && compare.IndexOf(label, filter, options) >= 0) || (hint != null && compare.IndexOf(hint, filter, options) >= 0);
+            if (Contains(compare, label, filter, options) || Contains(compare, hint, filter, options)) return true;
+            // Other words for the same thing: "aceitar" finds the permission settings, "som" the sound ones
+            foreach (string[] group in SearchSynonyms)
+            {
+                bool typed = false;
+                foreach (string word in group) if (filter.Length >= 3 && (compare.IndexOf(word, filter, options) == 0 || compare.IndexOf(filter, word, options) == 0)) typed = true;
+                if (!typed) continue;
+                foreach (string word in group) if (Contains(compare, label, word, options) || Contains(compare, hint, word, options)) return true;
+            }
+            return false;
         }
+
+        static bool Contains(CompareInfo compare, string text, string word, CompareOptions options)
+        {
+            return text != null && word.Length > 0 && compare.IndexOf(text, word, options) >= 0;
+        }
+
+        static readonly string[][] SearchSynonyms =
+        {
+            new[] { "aceitar", "aprovar", "autorizar", "permitir", "permissão", "permissões", "accept", "approve", "allow", "permission", "permisos", "aceptar", "разрешить", "разрешение" },
+            new[] { "negar", "recusar", "bloquear", "deny", "refuse", "block" },
+            new[] { "som", "barulho", "áudio", "sound", "audio", "sonido", "звук" },
+            new[] { "tela", "monitor", "display", "screen", "pantalla", "экран" },
+            new[] { "iniciar", "abrir com o windows", "startup", "inicio", "автозапуск" },
+        };
 
         // The window grows or shrinks to the height its content needs, so nothing has to be scrolled
         // (as far as the screen allows). Done after the layout has settled.
