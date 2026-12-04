@@ -2,6 +2,10 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## 4.11.2
+
+- **Busca dos Ajustes:** entende sinônimos (por exemplo "aceitar" acha as configurações de permissão) e mostra "Nada encontrado" quando não há resultado
+
 ## 4.11.1
 
 - **Estilo da ilha removido:** o Vidro também saiu, então a ilha é só preta
