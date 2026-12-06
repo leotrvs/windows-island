@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.12.2
+
+- **Cloudflare settings redone:** one numbered four-step flow with a short hint under each step, the read-only token permissions named exactly as the Cloudflare dashboard shows them (they change with Workers or Pages), and short links that open the dashboard and the token page
+
 ## 4.12.1
 
 - **Cloudflare settings:** the Cloudflare fields no longer disappear when you search "cloud" in Settings. They now have hints, a link to the Cloudflare dashboard and a button to test the connection
