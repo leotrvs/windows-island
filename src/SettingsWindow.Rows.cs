@@ -152,6 +152,9 @@ namespace WindowsIsland
             Toggle("\uE73E", Strings.CloudflareNotifyDone, null, () => settings.CloudflareNotifyDone, v => settings.CloudflareNotifyDone = v);
             Toggle("\uE711", Strings.CloudflareNotifyFail, null, () => settings.CloudflareNotifyFail, v => settings.CloudflareNotifyFail = v);
             Toggle("\uE9D9", Strings.CloudflareDotLabel, null, () => settings.CloudflareDot, v => settings.CloudflareDot = v);
+            Button guide = new Button { Content = Strings.CloudflareGuide, Style = (Style)FindResource("LinkButton"), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+            guide.Click += (s, e) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/leotrvs/windows-island/blob/main/docs/CLOUDFLARE.md") { UseShellExecute = true }); } catch (Exception) { } };
+            Row("\uE897", null, null, null, null, guide);
             ActionRow("\uE74D", Strings.CloudflareForget, () =>
             {
                 CloudflareSecrets.Delete();

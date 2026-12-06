@@ -569,6 +569,16 @@ namespace WindowsIsland
             steps["song-change"] = songStep;
             steps["song-change-expanded"] = songStep;
 
+            // A Cloudflare build: running (a live activity), finished and failed (a banner), from sample data. These come last: the first one replaces the sample activities.
+            const string cloudflareSample = "main \u00B7 Update the homepage";
+            clips.Add(("cloudflare-building", View.Idle, () =>
+            {
+                BuildExternal(new List<ApiActivity> { new ApiActivity { Id = "cloudflare", App = Strings.MenuCloudflare, Title = "main", Text = "Update the homepage", Progress = -1, IconGlyph = LocalApi.Glyph("clock"), State = "running", Updated = DateTime.UtcNow } });
+                forced = View.ExternalCompact; Recompute();
+            }, 3.2));
+            clips.Add(("cloudflare-done", View.Idle, () => { forced = View.Banner; Recompute(); banners.Enqueue(new BannerItem { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildDone, Subtitle = cloudflareSample, Glyph = LocalApi.Glyph("check"), Seconds = 5 }); NextBanner(); }, 3.4));
+            clips.Add(("cloudflare-failed", View.Idle, () => { forced = View.Banner; Recompute(); banners.Enqueue(new BannerItem { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildFailed, Subtitle = cloudflareSample, Glyph = LocalApi.Glyph("error"), Seconds = 5 }); NextBanner(); }, 3.4));
+
             const int fps = 20, substeps = 3;
             string only = Environment.GetEnvironmentVariable("ISLAND_CLIPS_ONLY"); // For trying one clip: a name prefix
             foreach ((string name, View rest, Action apply, double seconds) clip in clips)

@@ -20,7 +20,7 @@ A Dynamic Island for Windows. Music, Claude Code, its usage limits and your noti
 <tr>
 <td width="33%" valign="top"><b>Music</b><br>Artwork, an equalizer in the cover's colors, a seek bar and the controls, from any player</td>
 <td width="33%" valign="top"><b>Claude and Codex</b><br>Live activity, usage limits, alerts, and permissions answered right on the island</td>
-<td width="33%" valign="top"><b>Live activities</b><br>Steam and browser downloads, OBS and Game Bar recording, Windows updates, the score of your team, timers</td>
+<td width="33%" valign="top"><b>Live activities</b><br>Steam and browser downloads, OBS and Game Bar recording, Windows updates, the score of your team, the build of your site, timers</td>
 </tr>
 <tr>
 <td width="33%" valign="top"><b>A thin line</b><br>Collapsed, the island is a thin line that shows what matters most; hover to open it</td>
@@ -44,6 +44,7 @@ A Dynamic Island for Windows. Music, Claude Code, its usage limits and your noti
 - **Screen sharing dot:** a blue dot while an app shares or records the screen, such as a call or a recording
 - **Steam downloads (on by default):** the progress of a game being downloaded or updated in Steam, read from the manifest files Steam keeps beside the games
 - **More live activities:** OBS recording, Windows updates, browser downloads (with the extension) and the live score of your team (off by default), plus a richer thin line that shows a tiny icon of what matters most
+- **Cloudflare builds (off by default):** a note when the build of your Cloudflare site (Workers or Pages) starts, finishes or fails, and a live activity while it runs, so you do not need to open the dashboard. Each warning can be turned on or off. Needs a read-only API token you create, kept encrypted on your PC; see [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md)
 - **Discord muted or deafened (experimental, off by default):** a crossed microphone or crossed headphones beside the island while you are muted in Discord, however you muted. Needs a Discord app of your own, see [docs/DISCORD.md](docs/DISCORD.md)
 - **Light or dark Settings:** the Settings window can follow the Windows theme or be set to light or dark; the island itself is always black
 - **Your order and your times:** drag the pages into the order you like, which limit alerts to show (75%, 90%, 100%, renewed) and how long alerts, notifications and limit alerts stay
@@ -89,6 +90,9 @@ A Dynamic Island for Windows. Music, Claude Code, its usage limits and your noti
 | Looking for an update (from the tray menu) | <img src="docs/images/update-checking-en.gif" alt="Looking for an update (from the tray menu)" width="420"> |
 | A new version, with its Download button | <img src="docs/images/update-found-en.gif" alt="A new version, with its Download button" width="420"> |
 | You have the latest version | <img src="docs/images/update-uptodate-en.gif" alt="You have the latest version" width="420"> |
+| A Cloudflare build is running | <img src="docs/images/cloudflare-building-en.gif" alt="A Cloudflare build is running" width="420"> |
+| The Cloudflare build finished | <img src="docs/images/cloudflare-done-en.gif" alt="The Cloudflare build finished" width="420"> |
+| The Cloudflare build failed | <img src="docs/images/cloudflare-failed-en.gif" alt="The Cloudflare build failed" width="420"> |
 | Claude Code asks for a permission | <img src="docs/images/permission-en.gif" alt="Claude Code asks for a permission" width="460"> |
 | Claude limit at 75% or 90% | <img src="docs/images/usage-90-en.gif" alt="Claude limit at 75% or 90%" width="420"> |
 | Claude limit reached | <img src="docs/images/usage-100-en.gif" alt="Claude limit reached" width="420"> |

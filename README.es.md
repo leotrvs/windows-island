@@ -20,7 +20,7 @@ Una Dynamic Island para Windows. La música, Claude Code, sus límites de uso y 
 <tr>
 <td width="33%" valign="top"><b>Música</b><br>Portada, un ecualizador con los colores de la portada, barra de progreso y los controles, de cualquier reproductor</td>
 <td width="33%" valign="top"><b>Claude y Codex</b><br>Actividad en vivo, límites de uso, avisos y permisos respondidos en la propia isla</td>
-<td width="33%" valign="top"><b>Actividades en vivo</b><br>Descargas de Steam y del navegador, grabación de OBS y de la Game Bar, actualizaciones de Windows, el marcador de tu equipo, temporizadores</td>
+<td width="33%" valign="top"><b>Actividades en vivo</b><br>Descargas de Steam y del navegador, grabación de OBS y de la Game Bar, actualizaciones de Windows, el marcador de tu equipo, la build de tu sitio, temporizadores</td>
 </tr>
 <tr>
 <td width="33%" valign="top"><b>La línea fina</b><br>Recogida, la isla es una línea fina que muestra lo más importante; pasa el ratón para abrirla</td>
@@ -44,6 +44,7 @@ Una Dynamic Island para Windows. La música, Claude Code, sus límites de uso y 
 - **Punto de pantalla compartida:** un punto azul mientras una app comparte o graba la pantalla, como en una llamada o una grabación
 - **Descargas de Steam (activado por defecto):** el progreso de un juego que se descarga o actualiza en Steam, leído de los archivos de manifiesto que Steam guarda junto a los juegos
 - **Más actividades en vivo:** OBS grabando, actualizaciones de Windows, descargas del navegador (con la extensión) y el marcador en vivo de tu equipo (desactivado por defecto), además de una línea fina más rica con un icono pequeño de lo más importante
+- **Builds de Cloudflare (desactivado por defecto):** un aviso cuando la build de tu sitio en Cloudflare (Workers o Pages) empieza, termina o falla, y una actividad en vivo mientras corre, sin abrir el panel. Cada aviso se puede activar o desactivar. Necesita un token de API de solo lectura que creas, guardado cifrado en tu PC; consulta [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md)
 - **Discord silenciado o ensordecido (experimental, desactivado por defecto):** un micrófono tachado o unos auriculares tachados junto a la isla mientras estás silenciado en Discord, lo hayas hecho como lo hayas hecho. Necesita una app tuya en Discord, mira [docs/DISCORD.md](docs/DISCORD.md)
 - **Ajustes claros u oscuros:** la ventana de Ajustes puede seguir el tema de Windows o quedarse en claro u oscuro; la isla siempre es negra
 - **Tu orden y tus tiempos:** arrastra las páginas al orden que quieras, qué avisos de límite mostrar (75%, 90%, 100%, renovado) y cuánto duran los avisos, las notificaciones y los avisos de límite
@@ -89,6 +90,9 @@ Una Dynamic Island para Windows. La música, Claude Code, sus límites de uso y 
 | Buscando una actualización (desde el menú de la bandeja) | <img src="docs/images/update-checking-en.gif" alt="Buscando una actualización (desde el menú de la bandeja)" width="420"> |
 | Una versión nueva, con su botón Descargar | <img src="docs/images/update-found-en.gif" alt="Una versión nueva, con su botón Descargar" width="420"> |
 | Tienes la versión más reciente | <img src="docs/images/update-uptodate-en.gif" alt="Tienes la versión más reciente" width="420"> |
+| Una build de Cloudflare está en marcha | <img src="docs/images/cloudflare-building-en.gif" alt="Una build de Cloudflare está en marcha" width="420"> |
+| La build de Cloudflare terminó | <img src="docs/images/cloudflare-done-en.gif" alt="La build de Cloudflare terminó" width="420"> |
+| La build de Cloudflare falló | <img src="docs/images/cloudflare-failed-en.gif" alt="La build de Cloudflare falló" width="420"> |
 | Claude Code pide un permiso | <img src="docs/images/permission-en.gif" alt="Claude Code pide un permiso" width="460"> |
 | Límite de Claude al 75% o 90% | <img src="docs/images/usage-90-en.gif" alt="Límite de Claude al 75% o 90%" width="420"> |
 | Límite de Claude alcanzado | <img src="docs/images/usage-100-en.gif" alt="Límite de Claude alcanzado" width="420"> |
