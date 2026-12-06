@@ -6,17 +6,18 @@ Windows Island can show when the build of your Cloudflare site starts, finishes 
 
 ## Set it up
 
-1. **Find your Account ID.** In the Cloudflare dashboard, open **Workers & Pages**. The Account ID is on the right side of the page (32 letters and numbers).
-2. **Create an API token** at <https://dash.cloudflare.com/profile/api-tokens> (**Create Token**, then **Create Custom Token**). Give it read access only:
-   - **Workers:** a **user** token (account tokens do not work with the Builds API) with **Workers Builds Configuration** and **Workers Scripts**. Cloudflare's documentation lists *Workers Builds Configuration: Edit* for the Builds API, so that is the permission to pick; the island only reads. *Workers Scripts: Read* is used once, to find your Worker's tag from its name.
-   - **Pages:** **Cloudflare Pages: Read**, on your account.
-3. In Windows Island open **Settings, Activities, Games, OBS and more, Cloudflare builds** and turn it on.
-   - Choose **Workers** or **Pages**.
-   - Paste the **Account ID**, the **name** of the Worker or Pages project (as it appears in the dashboard) and the **API token**.
-   - Choose which warnings you want: **a build starts**, **a build finishes**, **a build fails**. Each one can be turned on or off on its own.
-   - **Pulsing activity while a build runs** puts the build on the island as a live activity (and, when it ends, a check mark or a cross). Turn it off if you only want the warnings.
+In Windows Island, open **Settings, Activities, Games, OBS and more, Cloudflare builds** and turn it on. The screen has the same four steps as below, and a **Cloudflare ↗** link that opens <https://dash.cloudflare.com/>.
 
-4. Click **Test the Cloudflare connection**. It says if it works, or what is wrong (a bad token, a missing permission, a name that was not found).
+1. **Where your site runs:** choose **Workers** or **Pages**, as in the Cloudflare dashboard.
+2. **Account ID:** in the dashboard open **Workers & Pages**. The Account ID is on the right side of the page (32 letters and numbers).
+3. **Name:** the name of your Worker or Pages project, exactly as in the **Workers & Pages** list.
+4. **Token (read only):** open <https://dash.cloudflare.com/profile/api-tokens> (the **Open the tokens page** link), click **Create Token**, then **Create Custom Token**. The token only reads, so it cannot change your site. Add:
+   - **Workers:** `Account > Workers Builds Configuration > Read` and `Account > Workers Scripts > Read`. Use a **user** token (account tokens do not work with the Builds API). *Workers Scripts* is used once, to find your Worker's tag from its name. Cloudflare's documentation lists *Workers Builds Configuration: Edit* for the Builds API: if **Read** fails the test, use **Edit** (the island still only reads).
+   - **Pages:** `Account > Cloudflare Pages > Read`.
+
+   Create the token, copy it (Cloudflare shows it only once) and paste it in the **Paste the token here** box.
+5. Click **Test the Cloudflare connection**. It says if it works, or what is wrong (a bad token, a missing permission, a name that was not found).
+6. Choose which warnings you want: **a build starts**, **a build finishes**, **a build fails**. Each one can be turned on or off on its own. **Pulsing activity while a build runs** puts the build on the island as a live activity (and, when it ends, a check mark or a cross). Turn it off if you only want the warnings.
 
 If Cloudflare refuses the request (a wrong token, missing permission, or a name that does not exist), the island says so once and tries again every 5 minutes.
 
@@ -34,17 +35,18 @@ O Windows Island pode mostrar quando a build do seu site na Cloudflare começa, 
 
 ### Como configurar
 
-1. **Ache o ID da conta.** No painel da Cloudflare, abra **Workers & Pages**. O ID da conta fica no lado direito da página (32 letras e números).
-2. **Crie um token de API** em <https://dash.cloudflare.com/profile/api-tokens> (**Create Token**, depois **Create Custom Token**). Dê só permissão de leitura:
-   - **Workers:** um token de **usuário** (token de conta não funciona com a API de Builds) com **Workers Builds Configuration** e **Workers Scripts**. A documentação da Cloudflare pede *Workers Builds Configuration: Edit* para a API de Builds, então é essa a permissão a escolher; a ilha só lê. *Workers Scripts: Read* é usada uma vez, para achar o tag do seu Worker pelo nome.
-   - **Pages:** **Cloudflare Pages: Read**, na sua conta.
-3. No Windows Island abra **Ajustes, Atividades, Jogos, OBS e mais, Builds da Cloudflare** e ligue.
-   - Escolha **Workers** ou **Pages**.
-   - Cole o **ID da conta**, o **nome** do Worker ou do projeto Pages (como aparece no painel) e o **token da API**.
-   - Escolha os avisos: **uma build começa**, **uma build termina**, **uma build falha**. Cada um liga e desliga sozinho.
-   - **Atividade pulsando enquanto uma build roda** mostra a build na ilha como atividade ao vivo (e, no fim, um check ou um X). Desligue se quiser só os avisos.
+No Windows Island, abra **Ajustes, Atividades, Jogos, OBS e mais, Builds da Cloudflare** e ligue. A tela segue os mesmos quatro passos abaixo, e tem um link **Cloudflare ↗** que abre <https://dash.cloudflare.com/>.
 
-4. Clique em **Testar a conexão com a Cloudflare**. Ele diz se funcionou ou o que está errado (token inválido, falta de permissão, nome não encontrado).
+1. **Onde seu site roda:** escolha **Workers** ou **Pages**, como aparece no painel da Cloudflare.
+2. **ID da conta:** no painel, abra **Workers & Pages**. O ID da conta fica no lado direito da página (32 letras e números).
+3. **Nome:** o nome do seu Worker ou projeto Pages, igual ao da lista de **Workers & Pages**.
+4. **Token (só leitura):** abra <https://dash.cloudflare.com/profile/api-tokens> (o link **Abrir a página de tokens**), clique em **Create Token** e depois em **Create Custom Token**. O token só lê, então não altera seu site. Adicione:
+   - **Workers:** `Account > Workers Builds Configuration > Read` e `Account > Workers Scripts > Read`. Use um token de **usuário** (token de conta não funciona com a API de Builds). *Workers Scripts* é usado uma vez, para achar o tag do seu Worker pelo nome. A documentação da Cloudflare lista *Workers Builds Configuration: Edit* para a API de Builds: se o **Read** falhar no teste, use **Edit** (a ilha continua só lendo).
+   - **Pages:** `Account > Cloudflare Pages > Read`.
+
+   Crie o token, copie (a Cloudflare mostra só uma vez) e cole na caixa **Cole o token aqui**.
+5. Clique em **Testar a conexão com a Cloudflare**. Ele diz se funcionou ou o que está errado (token inválido, falta de permissão, nome não encontrado).
+6. Escolha os avisos: **uma build começa**, **uma build termina**, **uma build falha**. Cada um liga e desliga sozinho. **Atividade pulsando enquanto uma build roda** mostra a build na ilha como atividade ao vivo (e, no fim, um check ou um X). Desligue se quiser só os avisos.
 
 Se a Cloudflare recusar o pedido (token errado, falta de permissão ou nome que não existe), a ilha avisa uma vez e tenta de novo a cada 5 minutos.
 

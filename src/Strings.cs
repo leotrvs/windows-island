@@ -282,22 +282,10 @@ namespace WindowsIsland
         public static string FootballGoal => T("GOAL!", "GOL!", "¡GOL!", "ГОЛ!");
         public static string FootballFinal => T("Full time", "Fim de jogo", "Final", "Матч окончен");
         public static string MenuCloudflare => T("Cloudflare builds", "Builds da Cloudflare", "Builds de Cloudflare", "Сборки Cloudflare");
-        public static string HintCloudflare => T("Shows when the build of your Cloudflare site starts, ends or fails. Asks api.cloudflare.com with a read-only token you create; the token stays encrypted on this PC",
-                                    "Mostra quando a build do seu site na Cloudflare começa, termina ou falha. Consulta api.cloudflare.com com um token só de leitura que você cria; o token fica criptografado neste PC",
-                                    "Muestra cuándo la build de tu sitio en Cloudflare empieza, termina o falla. Consulta api.cloudflare.com con un token de solo lectura que creas; el token queda cifrado en este PC",
-                                    "Показывает, когда сборка вашего сайта на Cloudflare начинается, заканчивается или падает. Обращается к api.cloudflare.com с токеном только для чтения, который вы создаёте; токен хранится на этом ПК в зашифрованном виде");
-        public static string CloudflareAccountLabel => T("Cloudflare account ID (32 characters)",
-                                    "ID da conta da Cloudflare (32 caracteres)",
-                                    "ID de la cuenta de Cloudflare (32 caracteres)",
-                                    "ID аккаунта Cloudflare (32 символа)");
-        public static string CloudflareProjectLabel => T("Cloudflare Worker or Pages project name",
-                                    "Nome do Worker ou do projeto Pages da Cloudflare",
-                                    "Nombre del Worker o del proyecto Pages de Cloudflare",
-                                    "Имя Worker или проекта Pages в Cloudflare");
-        public static string CloudflareTokenLabel => T("Cloudflare API token",
-                                    "Token da API da Cloudflare",
-                                    "Token de API de Cloudflare",
-                                    "API-токен Cloudflare");
+        public static string HintCloudflare => T("Tells you when the build of your Cloudflare site starts, finishes or fails. It only reads, with a read-only token that stays encrypted on this PC",
+                                    "Avisa quando a build do seu site na Cloudflare começa, termina ou falha. Só lê, com um token somente de leitura que fica criptografado neste PC",
+                                    "Avisa cuando la build de tu sitio en Cloudflare empieza, termina o falla. Solo lee, con un token de solo lectura que queda cifrado en este PC",
+                                    "Сообщает, когда сборка вашего сайта на Cloudflare начинается, заканчивается или падает. Только чтение, токен только для чтения хранится на этом ПК в зашифрованном виде");
         public static string CloudflareNotifyStart => T("Warn when a Cloudflare build starts",
                                     "Avisar quando uma build da Cloudflare começar",
                                     "Avisar cuando empiece una build de Cloudflare",
@@ -314,16 +302,6 @@ namespace WindowsIsland
                                     "Atividade pulsando enquanto uma build da Cloudflare roda",
                                     "Actividad pulsante mientras corre una build de Cloudflare",
                                     "Пульсирующая активность во время сборки Cloudflare");
-        public static string CloudflareGuide => T("Cloudflare: how to create the token (opens the guide)",
-                                    "Cloudflare: como criar o token (abre o guia)",
-                                    "Cloudflare: cómo crear el token (abre la guía)",
-                                    "Cloudflare: как создать токен (откроется руководство)");
-        public static string CloudflareAccountHint => T("Cloudflare dashboard, Workers & Pages: the Account ID is on the right side of the page", "Painel da Cloudflare, Workers & Pages: o ID da conta fica no lado direito da página", "Panel de Cloudflare, Workers & Pages: el ID de la cuenta está a la derecha de la página", "Панель Cloudflare, Workers & Pages: ID аккаунта справа на странице");
-        public static string CloudflareProjectHint => T("The name of your Worker or Pages project, exactly as in the dashboard list", "O nome do seu Worker ou projeto Pages, igual ao da lista do painel", "El nombre de tu Worker o proyecto Pages, igual que en la lista del panel", "Имя вашего Worker или проекта Pages, как в списке панели");
-        public static string CloudflareTokenHint => T("dash.cloudflare.com/profile/api-tokens, Create Token, Create Custom Token. Workers: Workers Builds Configuration + Workers Scripts. Pages: Cloudflare Pages, Read. Saved encrypted on this PC",
-                                    "dash.cloudflare.com/profile/api-tokens, Create Token, Create Custom Token. Workers: Workers Builds Configuration + Workers Scripts. Pages: Cloudflare Pages, Read. Guardado criptografado neste PC",
-                                    "dash.cloudflare.com/profile/api-tokens, Create Token, Create Custom Token. Workers: Workers Builds Configuration + Workers Scripts. Pages: Cloudflare Pages, Read. Se guarda cifrado en este PC",
-                                    "dash.cloudflare.com/profile/api-tokens, Create Token, Create Custom Token. Workers: Workers Builds Configuration + Workers Scripts. Pages: Cloudflare Pages, Read. Хранится на этом ПК в зашифрованном виде");
         public static string CloudflareTest => T("Test the Cloudflare connection", "Testar a conexão com a Cloudflare", "Probar la conexión con Cloudflare", "Проверить подключение к Cloudflare");
         public static string CloudflareTesting => T("Testing\u2026", "Testando\u2026", "Probando\u2026", "Проверка\u2026");
         public static string CloudflareTestResult(int code)
@@ -333,18 +311,67 @@ namespace WindowsIsland
                 case 0: return T("Works: Cloudflare answered with your site's builds.", "Funcionou: a Cloudflare respondeu com as builds do seu site.", "Funciona: Cloudflare respondió con las builds de tu sitio.", "Работает: Cloudflare ответила сборками вашего сайта.");
                 case -2: return T("Fill in the Account ID (32 characters), the name and the token first.", "Preencha antes o ID da conta (32 caracteres), o nome e o token.", "Rellena antes el ID de la cuenta (32 caracteres), el nombre y el token.", "Сначала заполните ID аккаунта (32 символа), имя и токен.");
                 case 401: return T("The token is not valid. Create it again and paste it here.", "O token não é válido. Crie de novo e cole aqui.", "El token no es válido. Créalo de nuevo y pégalo aquí.", "Токен недействителен. Создайте заново и вставьте сюда.");
-                case 403: return T("The token has no permission. Check the permissions listed above.", "O token não tem permissão. Confira as permissões listadas acima.", "El token no tiene permiso. Revisa los permisos indicados arriba.", "У токена нет прав. Проверьте права, указанные выше.");
+                case 403: return T("The token lacks a permission. Check step 4. If you used Read on Workers Builds Configuration and it still fails, try Edit: Cloudflare's documentation lists Edit for that API (the island only reads).", "O token não tem uma permissão. Confira o passo 4. Se usou Read em Workers Builds Configuration e ainda falha, tente Edit: a documentação da Cloudflare lista Edit para essa API (a ilha só lê).", "El token no tiene un permiso. Revisa el paso 4. Si usaste Read en Workers Builds Configuration y aún falla, prueba Edit: la documentación de Cloudflare indica Edit para esa API (la isla solo lee).", "У токена не хватает права. Проверьте шаг 4. Если Read для Workers Builds Configuration не помогает, попробуйте Edit: в документации Cloudflare для этого API указан Edit (остров только читает).");
                 case 404: return T("Not found: check the Account ID, the name, and whether it is Workers or Pages.", "Não encontrado: confira o ID da conta, o nome e se é Workers ou Pages.", "No encontrado: revisa el ID de la cuenta, el nombre y si es Workers o Pages.", "Не найдено: проверьте ID аккаунта, имя и выбор Workers или Pages.");
                 default: return T("Could not reach Cloudflare. Check your internet and try again.", "Não consegui falar com a Cloudflare. Confira a internet e tente de novo.", "No pude conectar con Cloudflare. Revisa internet y vuelve a intentar.", "Не удалось связаться с Cloudflare. Проверьте интернет и повторите.");
             }
         }
-        public static string CloudflareDashboard => T("Open the Cloudflare dashboard (dash.cloudflare.com)", "Abrir o painel da Cloudflare (dash.cloudflare.com)", "Abrir el panel de Cloudflare (dash.cloudflare.com)", "Открыть панель Cloudflare (dash.cloudflare.com)");
-        public static string CloudflareKindLabel => T("Cloudflare: Workers or Pages", "Cloudflare: Workers ou Pages", "Cloudflare: Workers o Pages", "Cloudflare: Workers или Pages");
-        public static string CloudflareHelpTitle => T("Cloudflare: what you need", "Cloudflare: o que você precisa", "Cloudflare: lo que necesitas", "Cloudflare: что нужно");
-        public static string CloudflareHelp => T("1. Pick Workers or Pages, as your site is hosted.\n2. Account ID: Cloudflare dashboard, Workers & Pages (on the right of the page).\n3. Name: your Worker or Pages project, as shown in the dashboard.\n4. Token: dash.cloudflare.com/profile/api-tokens, Create Custom Token. Workers: a user token with Workers Builds Configuration and Workers Scripts. Pages: Cloudflare Pages, Read. Paste it below; it is kept encrypted on this PC.",
-                                    "1. Escolha Workers ou Pages, conforme a hospedagem do seu site.\n2. ID da conta: painel da Cloudflare, Workers & Pages (à direita da página).\n3. Nome: o do seu Worker ou projeto Pages, como aparece no painel.\n4. Token: dash.cloudflare.com/profile/api-tokens, Create Custom Token. Workers: token de usuário com Workers Builds Configuration e Workers Scripts. Pages: Cloudflare Pages, Read. Cole abaixo; ele fica criptografado neste PC.",
-                                    "1. Elige Workers o Pages, según dónde está tu sitio.\n2. ID de la cuenta: panel de Cloudflare, Workers & Pages (a la derecha de la página).\n3. Nombre: el de tu Worker o proyecto Pages, como se ve en el panel.\n4. Token: dash.cloudflare.com/profile/api-tokens, Create Custom Token. Workers: token de usuario con Workers Builds Configuration y Workers Scripts. Pages: Cloudflare Pages, Read. Pégalo abajo; queda cifrado en este PC.",
-                                    "1. Выберите Workers или Pages, в зависимости от хостинга сайта.\n2. ID аккаунта: панель Cloudflare, Workers & Pages (справа на странице).\n3. Имя: вашего Worker или проекта Pages, как в панели.\n4. Токен: dash.cloudflare.com/profile/api-tokens, Create Custom Token. Workers: пользовательский токен с Workers Builds Configuration и Workers Scripts. Pages: Cloudflare Pages, Read. Вставьте ниже; он хранится на этом ПК в зашифрованном виде.");
+        public static string CloudflareKindLabel => T("1 · Where your site runs",
+                                    "1 · Onde seu site roda",
+                                    "1 · Dónde corre tu sitio",
+                                    "1 · Где работает сайт");
+        public static string CloudflareKindHint => T("Workers or Pages, as in the Cloudflare dashboard",
+                                    "Workers ou Pages, como aparece no painel da Cloudflare",
+                                    "Workers o Pages, como aparece en el panel de Cloudflare",
+                                    "Workers или Pages, как в панели Cloudflare");
+        public static string CloudflareAccountLabel => T("2 · Account ID",
+                                    "2 · ID da conta",
+                                    "2 · ID de la cuenta",
+                                    "2 · ID аккаунта");
+        public static string CloudflareAccountHint => T("Dashboard, Workers & Pages: on the right side of the page. 32 letters and numbers",
+                                    "Painel, Workers & Pages: no lado direito da página. 32 letras e números",
+                                    "Panel, Workers & Pages: a la derecha de la página. 32 letras y números",
+                                    "Панель, Workers & Pages: справа на странице. 32 буквы и цифры");
+        public static string CloudflareProjectLabel => T("3 · Worker or Pages project name",
+                                    "3 · Nome do Worker ou do projeto Pages",
+                                    "3 · Nombre del Worker o del proyecto Pages",
+                                    "3 · Имя Worker или проекта Pages");
+        public static string CloudflareProjectHint => T("The name in the Workers & Pages list, exactly as written there",
+                                    "O nome na lista de Workers & Pages, igual ao que está escrito lá",
+                                    "El nombre en la lista de Workers & Pages, tal como está escrito",
+                                    "Имя в списке Workers & Pages, точно как там написано");
+        public static string CloudflareTokenLabel => T("4 · Create a read-only token",
+                                    "4 · Crie um token somente de leitura",
+                                    "4 · Crea un token de solo lectura",
+                                    "4 · Создайте токен только для чтения");
+        public static string CloudflareTokenHint(bool pages)
+        {
+            return pages
+                ? T("Open the page below, Create Token, Create Custom Token. Read only: it cannot change your site. Permission:\nAccount > Cloudflare Pages > Read",
+                    "Abra a página abaixo, Create Token, Create Custom Token. Só leitura: não altera seu site. Permissão:\nAccount > Cloudflare Pages > Read",
+                    "Abre la página de abajo, Create Token, Create Custom Token. Solo lectura: no cambia tu sitio. Permiso:\nAccount > Cloudflare Pages > Read",
+                    "Откройте страницу ниже, Create Token, Create Custom Token. Только чтение: сайт не изменить. Право:\nAccount > Cloudflare Pages > Read")
+                : T("Open the page below, Create Token, Create Custom Token. Read only: it cannot change your site. Permissions:\nAccount > Workers Builds Configuration > Read\nAccount > Workers Scripts > Read",
+                    "Abra a página abaixo, Create Token, Create Custom Token. Só leitura: não altera seu site. Permissões:\nAccount > Workers Builds Configuration > Read\nAccount > Workers Scripts > Read",
+                    "Abre la página de abajo, Create Token, Create Custom Token. Solo lectura: no cambia tu sitio. Permisos:\nAccount > Workers Builds Configuration > Read\nAccount > Workers Scripts > Read",
+                    "Откройте страницу ниже, Create Token, Create Custom Token. Только чтение: сайт не изменить. Права:\nAccount > Workers Builds Configuration > Read\nAccount > Workers Scripts > Read");
+        }
+        public static string CloudflareTokenPage => T("Open the tokens page",
+                                    "Abrir a página de tokens",
+                                    "Abrir la página de tokens",
+                                    "Открыть страницу токенов");
+        public static string CloudflareTokenField => T("Paste the token here",
+                                    "Cole o token aqui",
+                                    "Pega el token aquí",
+                                    "Вставьте токен сюда");
+        public static string CloudflareTokenFieldHint => T("Shown only once by Cloudflare. It is kept encrypted on this PC",
+                                    "A Cloudflare mostra só uma vez. Fica criptografado neste PC",
+                                    "Cloudflare lo muestra una sola vez. Queda cifrado en este PC",
+                                    "Cloudflare показывает его один раз. Хранится на этом ПК в зашифрованном виде");
+        public static string CloudflareGuide => T("Full guide",
+                                    "Guia completo",
+                                    "Guía completa",
+                                    "Полное руководство");
         public static string CloudflareForget => T("Forget the Cloudflare data", "Esquecer os dados da Cloudflare", "Olvidar los datos de Cloudflare", "Забыть данные Cloudflare");
         public static string CloudflareBuilding => T("Building\u2026", "Construindo\u2026", "Construyendo\u2026", "Сборка\u2026");
         public static string CloudflareBuildStarted => T("Build started", "Build iniciada", "Build iniciada", "Сборка началась");
