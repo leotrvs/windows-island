@@ -20,7 +20,7 @@ Una Dynamic Island para Windows. La música, Claude Code, sus límites de uso y 
 <tr>
 <td width="33%" valign="top"><b>Música</b><br>Portada, un ecualizador con los colores de la portada, barra de progreso y los controles, de cualquier reproductor</td>
 <td width="33%" valign="top"><b>Claude y Codex</b><br>Actividad en vivo, límites de uso, avisos y permisos respondidos en la propia isla</td>
-<td width="33%" valign="top"><b>Actividades en vivo</b><br>Descargas de Steam y del navegador, grabación de OBS y de la Game Bar, actualizaciones de Windows, el marcador de tu equipo, temporizadores</td>
+<td width="33%" valign="top"><b>Actividades en vivo</b><br>Descargas de Steam y del navegador, grabación de OBS y de la Game Bar, actualizaciones de Windows, el marcador de tu equipo, la build de tu sitio, temporizadores</td>
 </tr>
 <tr>
 <td width="33%" valign="top"><b>La línea fina</b><br>Recogida, la isla es una línea fina que muestra lo más importante; pasa el ratón para abrirla</td>
@@ -44,6 +44,7 @@ Una Dynamic Island para Windows. La música, Claude Code, sus límites de uso y 
 - **Punto de pantalla compartida:** un punto azul mientras una app comparte o graba la pantalla, como en una llamada o una grabación
 - **Descargas de Steam (activado por defecto):** el progreso de un juego que se descarga o actualiza en Steam, leído de los archivos de manifiesto que Steam guarda junto a los juegos
 - **Más actividades en vivo:** OBS grabando, actualizaciones de Windows, descargas del navegador (con la extensión) y el marcador en vivo de tu equipo (desactivado por defecto), además de una línea fina más rica con un icono pequeño de lo más importante
+- **Builds de Cloudflare (desactivado por defecto):** un aviso cuando la build de tu sitio en Cloudflare (Workers o Pages) empieza, termina o falla, y una actividad en vivo mientras corre, sin abrir el panel. Cada aviso se puede activar o desactivar. Necesita un token de API de solo lectura que creas, guardado cifrado en tu PC; consulta [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md)
 - **Discord silenciado o ensordecido (experimental, desactivado por defecto):** un micrófono tachado o unos auriculares tachados junto a la isla mientras estás silenciado en Discord, lo hayas hecho como lo hayas hecho. Necesita una app tuya en Discord, mira [docs/DISCORD.md](docs/DISCORD.md)
 - **Ajustes claros u oscuros:** la ventana de Ajustes puede seguir el tema de Windows o quedarse en claro u oscuro; la isla siempre es negra
 - **Tu orden y tus tiempos:** arrastra las páginas al orden que quieras, qué avisos de límite mostrar (75%, 90%, 100%, renovado) y cuánto duran los avisos, las notificaciones y los avisos de límite

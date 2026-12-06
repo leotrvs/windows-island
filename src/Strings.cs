@@ -293,6 +293,7 @@ namespace WindowsIsland
         public static string CloudflareNotifyDone => T("Warn when a build finishes", "Avisar quando uma build terminar", "Avisar cuando termine una build", "Сообщать об окончании сборки");
         public static string CloudflareNotifyFail => T("Warn when a build fails", "Avisar quando uma build falhar", "Avisar cuando falle una build", "Сообщать об ошибке сборки");
         public static string CloudflareDotLabel => T("Pulsing activity while a build runs", "Atividade pulsando enquanto uma build roda", "Actividad pulsante mientras corre una build", "Пульсирующая активность во время сборки");
+        public static string CloudflareGuide => T("How to create the token", "Como criar o token", "Cómo crear el token", "Как создать токен");
         public static string CloudflareForget => T("Forget the Cloudflare data", "Esquecer os dados da Cloudflare", "Olvidar los datos de Cloudflare", "Забыть данные Cloudflare");
         public static string CloudflareBuilding => T("Building\u2026", "Construindo\u2026", "Construyendo\u2026", "Сборка\u2026");
         public static string CloudflareBuildStarted => T("Build started", "Build iniciada", "Build iniciada", "Сборка началась");
