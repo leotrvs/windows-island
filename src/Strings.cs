@@ -338,6 +338,7 @@ namespace WindowsIsland
                 default: return T("Could not reach Cloudflare. Check your internet and try again.", "Não consegui falar com a Cloudflare. Confira a internet e tente de novo.", "No pude conectar con Cloudflare. Revisa internet y vuelve a intentar.", "Не удалось связаться с Cloudflare. Проверьте интернет и повторите.");
             }
         }
+        public static string CloudflareDashboard => T("Open the Cloudflare dashboard (dash.cloudflare.com)", "Abrir o painel da Cloudflare (dash.cloudflare.com)", "Abrir el panel de Cloudflare (dash.cloudflare.com)", "Открыть панель Cloudflare (dash.cloudflare.com)");
         public static string CloudflareKindLabel => T("Cloudflare: Workers or Pages", "Cloudflare: Workers ou Pages", "Cloudflare: Workers o Pages", "Cloudflare: Workers или Pages");
         public static string CloudflareHelpTitle => T("Cloudflare: what you need", "Cloudflare: o que você precisa", "Cloudflare: lo que necesitas", "Cloudflare: что нужно");
         public static string CloudflareHelp => T("1. Pick Workers or Pages, as your site is hosted.\n2. Account ID: Cloudflare dashboard, Workers & Pages (on the right of the page).\n3. Name: your Worker or Pages project, as shown in the dashboard.\n4. Token: dash.cloudflare.com/profile/api-tokens, Create Custom Token. Workers: a user token with Workers Builds Configuration and Workers Scripts. Pages: Cloudflare Pages, Read. Paste it below; it is kept encrypted on this PC.",

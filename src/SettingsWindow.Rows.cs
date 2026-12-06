@@ -147,6 +147,7 @@ namespace WindowsIsland
             int first = card.Children.Count;
             // What is needed, in plain steps, before the boxes
             Row("\uE946", Strings.CloudflareHelpTitle, Strings.CloudflareHelp, null);
+            ActionRow("\uE753", Strings.CloudflareDashboard, () => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://dash.cloudflare.com/") { UseShellExecute = true }); } catch (Exception) { } }, false, true);
             ActionRow("\uE897", Strings.CloudflareGuide, () => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/leotrvs/windows-island/blob/main/docs/CLOUDFLARE.md") { UseShellExecute = true }); } catch (Exception) { } }, false, true);
             Row("\uE753", Strings.CloudflareKindLabel, null, null, SegmentBar(new[] { "Workers", "Pages" }, settings.CloudflareKind == "Pages" ? 1 : 0, i => settings.CloudflareKind = i == 1 ? "Pages" : "Workers"));
             InputRow(Strings.CloudflareAccountLabel, () => settings.CloudflareAccountId, v => settings.CloudflareAccountId = (v ?? "").Trim(), false, Strings.CloudflareAccountHint);
