@@ -68,7 +68,7 @@ Una Dynamic Island para Windows. La música, Claude Code, sus límites de uso y 
 - Se instala solo para tu usuario, con accesos directos en el menú Inicio y el Escritorio e inicio con Windows
 - Inglés y portugués de Brasil
 - Actualizaciones automáticas firmadas
-- **Nunca lee tu inicio de sesión ni tu token de Claude**. Sus únicas conexiones son buscar actualizaciones en este repositorio y, si usas la extensión del navegador, la descarga de un icono pequeño por sitio y, solo si activas el **Marcador de fútbol**, el marcador público de ESPN
+- **Nunca lee tu inicio de sesión ni tu token de Claude**. Sus únicas conexiones son buscar actualizaciones en este repositorio y, si usas la extensión del navegador, la descarga de un icono pequeño por sitio y, solo si activas el **Marcador de fútbol**, el marcador público de ESPN y, solo si activas **Builds de Cloudflare**, la API de Cloudflare con un token de solo lectura que creas
 
 </details>
 

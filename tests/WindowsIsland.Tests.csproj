@@ -24,6 +24,7 @@
     <Compile Include="..\src\SteamManifest.cs" Link="App\SteamManifest.cs" />
     <Compile Include="..\src\ObsLog.cs" Link="App\ObsLog.cs" />
     <Compile Include="..\src\FootballFeed.cs" Link="App\FootballFeed.cs" />
+    <Compile Include="..\src\CloudflareFeed.cs" Link="App\CloudflareFeed.cs" />
     <Compile Include="..\src\ClipboardHistory.cs" Link="App\ClipboardHistory.cs" />
     <Compile Include="..\src\ReminderParser.cs" Link="App\ReminderParser.cs" />
     <Compile Include="..\src\ReminderStore.cs" Link="App\ReminderStore.cs" />

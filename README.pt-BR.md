@@ -68,7 +68,7 @@ Uma Dynamic Island para o Windows. Música, Claude Code, os limites de uso e sua
 - Instala só para o seu usuário, com atalhos no menu Iniciar e na Área de Trabalho e início com o Windows
 - Inglês e português do Brasil
 - Atualizações automáticas assinadas
-- **Nunca lê seu login ou token do Claude**. As únicas conexões são a verificação de atualizações neste repositório e, se você usa a extensão de navegador, o download de um ícone pequeno por site e, só se você ligar o **Placar de futebol**, o placar público da ESPN
+- **Nunca lê seu login ou token do Claude**. As únicas conexões são a verificação de atualizações neste repositório e, se você usa a extensão de navegador, o download de um ícone pequeno por site e, só se você ligar o **Placar de futebol**, o placar público da ESPN e, só se você ligar **Builds da Cloudflare**, a API da Cloudflare com um token só de leitura que você cria
 
 </details>
 

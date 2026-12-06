@@ -141,6 +141,28 @@ namespace WindowsIsland
             }, true);
         }
 
+        // The Cloudflare rows: Workers or Pages, the ids, the token, which warnings to get and the pulsing activity.
+        void CloudflareRows()
+        {
+            Row("\uE753", "Cloudflare", null, null, SegmentBar(new[] { "Workers", "Pages" }, settings.CloudflareKind == "Pages" ? 1 : 0, i => settings.CloudflareKind = i == 1 ? "Pages" : "Workers"));
+            InputRow(Strings.CloudflareAccountLabel, () => settings.CloudflareAccountId, v => settings.CloudflareAccountId = (v ?? "").Trim(), false);
+            InputRow(Strings.CloudflareProjectLabel, () => settings.CloudflareProject, v => settings.CloudflareProject = (v ?? "").Trim(), false);
+            InputRow(Strings.CloudflareTokenLabel, CloudflareSecrets.LoadToken, v => CloudflareSecrets.SaveToken((v ?? "").Trim()), true);
+            Toggle("\uE768", Strings.CloudflareNotifyStart, null, () => settings.CloudflareNotifyStart, v => settings.CloudflareNotifyStart = v);
+            Toggle("\uE73E", Strings.CloudflareNotifyDone, null, () => settings.CloudflareNotifyDone, v => settings.CloudflareNotifyDone = v);
+            Toggle("\uE711", Strings.CloudflareNotifyFail, null, () => settings.CloudflareNotifyFail, v => settings.CloudflareNotifyFail = v);
+            Toggle("\uE9D9", Strings.CloudflareDotLabel, null, () => settings.CloudflareDot, v => settings.CloudflareDot = v);
+            ActionRow("\uE74D", Strings.CloudflareForget, () =>
+            {
+                CloudflareSecrets.Delete();
+                settings.CloudflareAccountId = "";
+                settings.CloudflareProject = "";
+                settings.ShowCloudflare = false;
+                Apply();
+                Dispatcher.BeginInvoke(new Action(Rebuild), DispatcherPriority.Background);
+            }, true);
+        }
+
         // A text box (or a password box) under its label; the value is saved when the box loses the focus.
         void InputRow(string label, Func<string> get, Action<string> set, bool secret)
         {

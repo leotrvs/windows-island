@@ -68,7 +68,7 @@ A Dynamic Island for Windows. Music, Claude Code, its usage limits and your noti
 - Installs for your user only, with Start menu and Desktop shortcuts and start with Windows
 - English and Brazilian Portuguese
 - Signed automatic updates
-- **Never reads your Claude login or token**. Its only connections are checking this repository for updates and, if you use the browser extension, one small icon download per site and, only if you turn on **Football score**, the public scoreboard of ESPN
+- **Never reads your Claude login or token**. Its only connections are checking this repository for updates and, if you use the browser extension, one small icon download per site and, only if you turn on **Football score**, the public scoreboard of ESPN and, only if you turn on **Cloudflare builds**, Cloudflare's API with a read-only token you create
 
 </details>
 

@@ -8,6 +8,7 @@ Windows Island is a free, open source app for Windows that runs on your computer
 
 - Your settings, in `%APPDATA%\WindowsIsland\settings.json`.
 - If you use the Discord option: your Discord application's client secret and the access and refresh tokens Discord gives the app, encrypted for your Windows user in `%APPDATA%\WindowsIsland\discord.dat`. The "Forget the Discord data" button in Settings deletes them.
+- If you use the Cloudflare option: the API token you created, encrypted for your Windows user in `%APPDATA%\WindowsIsland\cloudflare.dat`. "Forget the Cloudflare data" in Settings deletes it. The account ID and project name are in `settings.json`.
 - Nothing else is stored. The app does not keep what it reads (music, chats, notifications, calls).
 
 ## What it reads, and why
@@ -20,6 +21,7 @@ The app reads local information from your computer only to show it on screen: wh
 
 - To GitHub, to check for and download updates (the file is only installed if its digital signature is valid). GitHub can see your IP address, as in any download.
 - To `discord.com/api/oauth2/token`, only with the Discord option on, to trade your approval for a token and to renew it. Your client secret goes to Discord and nowhere else.
+- To `api.cloudflare.com`, only with **Cloudflare builds** on, to ask for the newest build of the one project you typed. It receives your account ID, the project name and your token, as any request you would make yourself with that token. Nothing from this app goes to anyone else.
 - With the browser extension, to the site that is playing sound, to download its public `apple-touch-icon.png` (once per site).
 
 Nothing is sent to the author of the app or to any analytics service.

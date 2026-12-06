@@ -53,6 +53,18 @@ namespace WindowsIsland
             if (key.Length > 0) football.Start(settings.FootballTeam, settings.FootballLeagues);
             else football.Stop();
         }
+        CloudflareService cloudflare;
+        string cloudflareKey = "";
+
+        // Starts, restarts (the site changed) or stops the Cloudflare build watcher. The token is read by the service when it asks.
+        void ApplyCloudflare(bool sample)
+        {
+            string key = settings.ShowCloudflare && !sample ? settings.CloudflareKind + "|" + settings.CloudflareAccountId + "|" + settings.CloudflareProject : "";
+            if (key == cloudflareKey) return;
+            cloudflareKey = key;
+            if (key.Length > 0) cloudflare.Start(settings.CloudflareKind == "Pages", settings.CloudflareAccountId, settings.CloudflareProject);
+            else cloudflare.Stop();
+        }
         WindowsUpdateService windowsUpdate;
         DiscordService discord;
         internal DiscordService Discord { get { return discord; } } // Muted or deafened in Discord
@@ -191,13 +203,30 @@ namespace WindowsIsland
                     Text = w.Text,
                     Progress = w.Progress,
                     IconGlyph = w.Glyph,
-                    State = w.Done ? "done" : "running",
+                    State = w.Error ? "error" : w.Done ? "done" : "running",
                     Updated = DateTime.UtcNow,
                 });
             };
             football = new FootballService(Dispatcher);
             football.Updated += watched;
             football.Goal += (title, text) => MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuFootball, Title = title, Text = text, IconGlyph = LocalApi.Glyph("star"), Seconds = 6 });
+            cloudflare = new CloudflareService(Dispatcher);
+            cloudflare.Updated += w =>
+            {
+                if (!settings.CloudflareDot && !w.Gone) w = new WatchedActivity { Id = w.Id, Gone = true }; // The dot is optional; the alerts below are separate
+                watched(w);
+            };
+            cloudflare.Notice += (kind, build) =>
+            {
+                string line = (build.Branch.Length > 0 ? build.Branch + " \u00B7 " : "") + CloudflareFeed.Short(build.Message, 60);
+                if (kind == CloudflareEvent.Started && settings.CloudflareNotifyStart)
+                    MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildStarted, Text = line, IconGlyph = LocalApi.Glyph("clock"), Seconds = 5 });
+                else if (kind == CloudflareEvent.Done && settings.CloudflareNotifyDone)
+                    MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildDone, Text = line, IconGlyph = LocalApi.Glyph("check"), Seconds = 6 });
+                else if (kind == CloudflareEvent.Failed && settings.CloudflareNotifyFail)
+                    MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildFailed, Text = line, IconGlyph = LocalApi.Glyph("error"), Seconds = 8 });
+            };
+            cloudflare.Rejected += code => MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareRejected, Text = Strings.CloudflareRejectedHint(code), IconGlyph = LocalApi.Glyph("warning"), Seconds = 10 });
             obs = new ObsService(Dispatcher);
             obs.Updated += watched;
             gameBar = new GameBarService(Dispatcher);
@@ -415,6 +444,7 @@ namespace WindowsIsland
                 if (settings.ShowSteamDownloads && !sample) steam.Start();
                 else steam.Stop();
                 ApplyFootball(sample);
+                ApplyCloudflare(sample);
                 if (settings.ShowObs && !sample) { obs.Start(); gameBar.Start(); }
                 else { obs.Stop(); gameBar.Stop(); }
                 if (settings.ShowWindowsUpdate && !sample) windowsUpdate.Start();
@@ -472,6 +502,7 @@ namespace WindowsIsland
             if (settings.DiscordEnabled) discord.Start(settings.DiscordClientId);
             if (settings.ShowSteamDownloads) steam.Start();
             ApplyFootball(false);
+            ApplyCloudflare(false);
             if (settings.ShowObs) { obs.Start(); gameBar.Start(); }
             if (settings.ShowWindowsUpdate) windowsUpdate.Start();
             if (Installer.IsInstalledCopy) { Installer.EnsureCommandShim(); Installer.RefreshAppsEntry(); }
@@ -649,6 +680,7 @@ namespace WindowsIsland
             obs?.Stop();
             gameBar?.Stop();
             football?.Stop();
+            cloudflare?.Stop();
             windowsUpdate?.Stop();
             osd?.Apply(false); // Gives Windows its volume popup back
             if (ownsMutex)
