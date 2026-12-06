@@ -90,6 +90,9 @@ Una Dynamic Island para Windows. La música, Claude Code, sus límites de uso y 
 | Buscando una actualización (desde el menú de la bandeja) | <img src="docs/images/update-checking-en.gif" alt="Buscando una actualización (desde el menú de la bandeja)" width="420"> |
 | Una versión nueva, con su botón Descargar | <img src="docs/images/update-found-en.gif" alt="Una versión nueva, con su botón Descargar" width="420"> |
 | Tienes la versión más reciente | <img src="docs/images/update-uptodate-en.gif" alt="Tienes la versión más reciente" width="420"> |
+| Una build de Cloudflare está en marcha | <img src="docs/images/cloudflare-building-en.gif" alt="Una build de Cloudflare está en marcha" width="420"> |
+| La build de Cloudflare terminó | <img src="docs/images/cloudflare-done-en.gif" alt="La build de Cloudflare terminó" width="420"> |
+| La build de Cloudflare falló | <img src="docs/images/cloudflare-failed-en.gif" alt="La build de Cloudflare falló" width="420"> |
 | Claude Code pide un permiso | <img src="docs/images/permission-en.gif" alt="Claude Code pide un permiso" width="460"> |
 | Límite de Claude al 75% o 90% | <img src="docs/images/usage-90-en.gif" alt="Límite de Claude al 75% o 90%" width="420"> |
 | Límite de Claude alcanzado | <img src="docs/images/usage-100-en.gif" alt="Límite de Claude alcanzado" width="420"> |

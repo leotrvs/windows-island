@@ -90,6 +90,9 @@ Dynamic Island для Windows. Музыка, Claude Code, его лимиты и
 | Поиск обновления (из меню в трее) | <img src="docs/images/update-checking-en.gif" alt="Поиск обновления (из меню в трее)" width="420"> |
 | Новая версия с кнопкой «Скачать» | <img src="docs/images/update-found-en.gif" alt="Новая версия с кнопкой «Скачать»" width="420"> |
 | У вас последняя версия | <img src="docs/images/update-uptodate-en.gif" alt="У вас последняя версия" width="420"> |
+| Сборка Cloudflare идёт | <img src="docs/images/cloudflare-building-en.gif" alt="Сборка Cloudflare идёт" width="420"> |
+| Сборка Cloudflare завершена | <img src="docs/images/cloudflare-done-en.gif" alt="Сборка Cloudflare завершена" width="420"> |
+| Сборка Cloudflare не удалась | <img src="docs/images/cloudflare-failed-en.gif" alt="Сборка Cloudflare не удалась" width="420"> |
 | Claude Code запрашивает разрешение | <img src="docs/images/permission-en.gif" alt="Claude Code запрашивает разрешение" width="460"> |
 | Лимит Claude на 75% или 90% | <img src="docs/images/usage-90-en.gif" alt="Лимит Claude на 75% или 90%" width="420"> |
 | Лимит Claude исчерпан | <img src="docs/images/usage-100-en.gif" alt="Лимит Claude исчерпан" width="420"> |

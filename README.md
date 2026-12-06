@@ -90,6 +90,9 @@ A Dynamic Island for Windows. Music, Claude Code, its usage limits and your noti
 | Looking for an update (from the tray menu) | <img src="docs/images/update-checking-en.gif" alt="Looking for an update (from the tray menu)" width="420"> |
 | A new version, with its Download button | <img src="docs/images/update-found-en.gif" alt="A new version, with its Download button" width="420"> |
 | You have the latest version | <img src="docs/images/update-uptodate-en.gif" alt="You have the latest version" width="420"> |
+| A Cloudflare build is running | <img src="docs/images/cloudflare-building-en.gif" alt="A Cloudflare build is running" width="420"> |
+| The Cloudflare build finished | <img src="docs/images/cloudflare-done-en.gif" alt="The Cloudflare build finished" width="420"> |
+| The Cloudflare build failed | <img src="docs/images/cloudflare-failed-en.gif" alt="The Cloudflare build failed" width="420"> |
 | Claude Code asks for a permission | <img src="docs/images/permission-en.gif" alt="Claude Code asks for a permission" width="460"> |
 | Claude limit at 75% or 90% | <img src="docs/images/usage-90-en.gif" alt="Claude limit at 75% or 90%" width="420"> |
 | Claude limit reached | <img src="docs/images/usage-100-en.gif" alt="Claude limit reached" width="420"> |
