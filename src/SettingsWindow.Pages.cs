@@ -160,6 +160,8 @@ namespace WindowsIsland
                 InputRow(Strings.FootballTeamLabel, () => settings.FootballTeam, v => settings.FootballTeam = (v ?? "").Trim(), false);
                 InputRow(Strings.FootballLeaguesLabel, () => settings.FootballLeagues, v => settings.FootballLeagues = (v ?? "").Trim(), false);
             }
+            Toggle("\uE753", Strings.MenuCloudflare, Strings.HintCloudflare, () => settings.ShowCloudflare, v => { settings.ShowCloudflare = v; Dispatcher.BeginInvoke(new Action(Rebuild), DispatcherPriority.Background); });
+            if (settings.ShowCloudflare) CloudflareRows();
             Toggle("\uE7C8", Strings.MenuObs, Strings.HintObs, () => settings.ShowObs, v => settings.ShowObs = v);
             Toggle("\uE895", Strings.MenuWindowsUpdate, Strings.HintWindowsUpdate, () => settings.ShowWindowsUpdate, v => settings.ShowWindowsUpdate = v);
             Toggle("\uE896", Strings.MenuSteam, Strings.HintSteam, () => settings.ShowSteamDownloads, v => settings.ShowSteamDownloads = v);

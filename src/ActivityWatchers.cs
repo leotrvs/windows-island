@@ -13,7 +13,7 @@ namespace WindowsIsland
     {
         public string Id = "", App = "", Title = "", Text = "", Glyph = "";
         public int Progress = -1;
-        public bool Done, Gone;
+        public bool Done, Gone, Error;
     }
 
     // OBS recording or streaming, from the lines OBS writes in its own log (read only; OBS is not touched).

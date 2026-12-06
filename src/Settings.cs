@@ -35,6 +35,14 @@ namespace WindowsIsland
         public bool ShowFootball { get; set; } = false;  // The live score of one team, from ESPN's public scoreboard (asks the internet, so it starts off)
         public string FootballTeam { get; set; } = "";   // A name or an abbreviation
         public string FootballLeagues { get; set; } = "bra.1"; // ESPN league codes, separated by commas
+        public bool ShowCloudflare { get; set; } = false; // The build of one Cloudflare site (Workers or Pages), from Cloudflare's API (asks the internet and needs a token, so it starts off)
+        public string CloudflareKind { get; set; } = "Workers"; // Workers (Workers Builds) or Pages
+        public string CloudflareAccountId { get; set; } = "";
+        public string CloudflareProject { get; set; } = ""; // The Worker's or the Pages project's name
+        public bool CloudflareNotifyStart { get; set; } = true;
+        public bool CloudflareNotifyDone { get; set; } = true;
+        public bool CloudflareNotifyFail { get; set; } = true;
+        public bool CloudflareDot { get; set; } = true;   // The pulsing activity while a build runs
         public bool ShowObs { get; set; } = true;        // OBS recording or streaming, read from OBS's own log
         public bool ShowWindowsUpdate { get; set; } = true; // Windows installing updates, and the restart that follows
         public bool AlwaysThin { get; set; } = false; // The collapsed island is the thin line with a tiny icon of what matters most; hover to open it

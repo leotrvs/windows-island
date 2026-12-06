@@ -116,7 +116,7 @@ namespace WindowsIsland
             text.AppendLine("Culture: " + System.Globalization.CultureInfo.CurrentUICulture.Name);
             text.AppendLine();
             text.AppendLine("Settings that differ from the defaults:");
-            string[] left = { "SettingsVersion", "OnboardingDone", "PrivacyIgnored", "PrivacySeen", "DiscordClientId", "FootballTeam", "SettingsLeft", "SettingsTop", "SettingsWidth", "SettingsHeight" };
+            string[] left = { "SettingsVersion", "OnboardingDone", "PrivacyIgnored", "PrivacySeen", "DiscordClientId", "FootballTeam", "CloudflareAccountId", "CloudflareProject", "SettingsLeft", "SettingsTop", "SettingsWidth", "SettingsHeight" };
             Settings defaults = new Settings();
             int shown = 0;
             foreach (PropertyInfo property in typeof(Settings).GetProperties(BindingFlags.Public | BindingFlags.Instance))

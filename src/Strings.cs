@@ -281,6 +281,30 @@ namespace WindowsIsland
         public static string FootballLeaguesLabel => T("Leagues (ESPN codes, e.g. bra.1, eng.1)", "Campeonatos (códigos da ESPN, ex.: bra.1, eng.1)", "Ligas (códigos de ESPN, p. ej. bra.1, eng.1)", "Лиги (коды ESPN, напр. bra.1, eng.1)");
         public static string FootballGoal => T("GOAL!", "GOL!", "¡GOL!", "ГОЛ!");
         public static string FootballFinal => T("Full time", "Fim de jogo", "Final", "Матч окончен");
+        public static string MenuCloudflare => T("Cloudflare builds", "Builds da Cloudflare", "Builds de Cloudflare", "Сборки Cloudflare");
+        public static string HintCloudflare => T("Shows when the build of your Cloudflare site starts, ends or fails. Asks api.cloudflare.com with a read-only token you create; the token stays encrypted on this PC",
+                                    "Mostra quando a build do seu site na Cloudflare começa, termina ou falha. Consulta api.cloudflare.com com um token só de leitura que você cria; o token fica criptografado neste PC",
+                                    "Muestra cuándo la build de tu sitio en Cloudflare empieza, termina o falla. Consulta api.cloudflare.com con un token de solo lectura que creas; el token queda cifrado en este PC",
+                                    "Показывает, когда сборка вашего сайта на Cloudflare начинается, заканчивается или падает. Обращается к api.cloudflare.com с токеном только для чтения, который вы создаёте; токен хранится на этом ПК в зашифрованном виде");
+        public static string CloudflareAccountLabel => T("Account ID (32 characters)", "ID da conta (32 caracteres)", "ID de la cuenta (32 caracteres)", "ID аккаунта (32 символа)");
+        public static string CloudflareProjectLabel => T("Worker or Pages project name", "Nome do Worker ou do projeto Pages", "Nombre del Worker o del proyecto Pages", "Имя Worker или проекта Pages");
+        public static string CloudflareTokenLabel => T("API token (Workers: Builds Configuration + Scripts read · Pages: Pages read)", "Token da API (Workers: Builds Configuration + leitura de Scripts · Pages: leitura de Pages)", "Token de API (Workers: Builds Configuration + lectura de Scripts · Pages: lectura de Pages)", "API-токен (Workers: Builds Configuration + чтение Scripts · Pages: чтение Pages)");
+        public static string CloudflareNotifyStart => T("Warn when a build starts", "Avisar quando uma build começar", "Avisar cuando empiece una build", "Сообщать о начале сборки");
+        public static string CloudflareNotifyDone => T("Warn when a build finishes", "Avisar quando uma build terminar", "Avisar cuando termine una build", "Сообщать об окончании сборки");
+        public static string CloudflareNotifyFail => T("Warn when a build fails", "Avisar quando uma build falhar", "Avisar cuando falle una build", "Сообщать об ошибке сборки");
+        public static string CloudflareDotLabel => T("Pulsing activity while a build runs", "Atividade pulsando enquanto uma build roda", "Actividad pulsante mientras corre una build", "Пульсирующая активность во время сборки");
+        public static string CloudflareForget => T("Forget the Cloudflare data", "Esquecer os dados da Cloudflare", "Olvidar los datos de Cloudflare", "Забыть данные Cloudflare");
+        public static string CloudflareBuilding => T("Building\u2026", "Construindo\u2026", "Construyendo\u2026", "Сборка\u2026");
+        public static string CloudflareBuildStarted => T("Build started", "Build iniciada", "Build iniciada", "Сборка началась");
+        public static string CloudflareBuildDone => T("Build finished", "Build pronta", "Build lista", "Сборка готова");
+        public static string CloudflareBuildFailed => T("Build failed", "Build falhou", "La build falló", "Сборка не удалась");
+        public static string CloudflareRejected => T("Cloudflare refused the request", "A Cloudflare recusou o pedido", "Cloudflare rechazó la solicitud", "Cloudflare отклонила запрос");
+        public static string CloudflareRejectedHint(int code)
+        {
+            return code == 404
+                ? T("Account ID or project name not found. Check them in Settings", "ID da conta ou nome do projeto não encontrado. Confira nas configurações", "ID de cuenta o nombre del proyecto no encontrado. Revísalos en Ajustes", "ID аккаунта или имя проекта не найдены. Проверьте в настройках")
+                : T("The token is invalid or lacks permission. Check it in Settings", "O token é inválido ou sem permissão. Confira nas configurações", "El token no es válido o no tiene permiso. Revísalo en Ajustes", "Токен недействителен или без прав. Проверьте в настройках");
+        }
         public static string MenuObs => T("Screen recording", "Gravação de tela", "Grabación de pantalla", "Запись экрана");
         public static string HintObs => T("Shows OBS or the Windows Game Bar (Win+Alt+R) recording, and for how long", "Mostra o OBS ou o Game Bar do Windows (Win+Alt+R) gravando, e há quanto tempo", "Muestra OBS o la Game Bar de Windows (Win+Alt+R) grabando, y desde cuándo", "Показывает запись OBS или игровой панели Windows (Win+Alt+R) и её длительность");
         public static string ObsRecording => T("Recording", "Gravando", "Grabando", "Запись");

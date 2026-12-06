@@ -2,6 +2,10 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## Não lançado
+
+- **Builds da Cloudflare (desligado por padrão):** mostra quando a build de um site na Cloudflare (Workers ou Pages) começa, termina ou falha. Cada aviso pode ser ligado ou desligado, e há uma atividade pulsando enquanto a build roda. Consulta `api.cloudflare.com` com um token de API só de leitura que você cria, guardado criptografado neste PC
+
 ## 4.11.2
 
 - **Busca dos Ajustes:** entende sinônimos (por exemplo "aceitar" acha as configurações de permissão) e mostra "Nada encontrado" quando não há resultado

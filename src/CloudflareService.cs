@@ -1,0 +1,155 @@
+using System;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Threading.Tasks;
+using System.Windows.Threading;
+
+namespace WindowsIsland
+{
+    // The state of the newest build of one Workers or Pages project, from Cloudflare's API (api.cloudflare.com, https only).
+    // Only read requests, with the token the user created; nothing but the account id, the project name and the token is sent.
+    // Off until the user turns it on.
+    sealed class CloudflareService
+    {
+        public event Action<WatchedActivity> Updated;
+        public event Action<CloudflareEvent, CloudflareBuild> Notice;
+        public event Action<int> Rejected; // The HTTP status when Cloudflare refuses the token or the ids (401, 403, 404), once
+
+        const string Id = "cloudflare";
+        static readonly HttpClient Http = Make();
+        readonly DispatcherTimer timer;
+        CloudflareTracker tracker = new CloudflareTracker();
+        bool pages, busy, rejected, active;
+        string account = "", project = "", workerTag = "";
+        int generation;
+
+        static HttpClient Make()
+        {
+            HttpClient client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(12), MaxResponseContentBufferSize = 4 * 1024 * 1024 };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("WindowsIsland");
+            return client;
+        }
+
+        public CloudflareService(Dispatcher dispatcher)
+        {
+            timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(30) };
+            timer.Tick += (s, e) => Poll();
+        }
+
+        public void Start(bool usePages, string accountId, string projectName)
+        {
+            Stop();
+            pages = usePages;
+            account = (accountId ?? "").Trim();
+            project = (projectName ?? "").Trim();
+            if (!CloudflareFeed.ValidAccount(account) || !CloudflareFeed.ValidName(project)) return;
+            Poll();
+            timer.Start();
+        }
+
+        public void Stop()
+        {
+            generation++;
+            timer.Stop();
+            if (active) Updated?.Invoke(new WatchedActivity { Id = Id, Gone = true });
+            active = false;
+            busy = false;
+            rejected = false;
+            workerTag = "";
+            tracker = new CloudflareTracker();
+        }
+
+        async void Poll()
+        {
+            if (busy) return;
+            int mine = generation;
+            string token = CloudflareSecrets.LoadToken().Trim();
+            if (!CloudflareFeed.ValidToken(token)) return; // Not typed yet: looked at again later
+            busy = true;
+            CloudflareBuild latest = null;
+            int refused = 0;
+            bool asPages = pages;
+            string who = account, name = project, tag = workerTag;
+            await Task.Run(async () =>
+            {
+                try
+                {
+                    string url;
+                    if (asPages) url = "https://api.cloudflare.com/client/v4/accounts/" + who + "/pages/projects/" + name + "/deployments?per_page=5";
+                    else
+                    {
+                        if (tag.Length == 0)
+                        {
+                            string scripts = await Get("https://api.cloudflare.com/client/v4/accounts/" + who + "/workers/scripts", token, code => refused = code);
+                            if (scripts == null) return;
+                            tag = CloudflareFeed.ParseWorkerTag(scripts, name);
+                            if (tag.Length == 0) { refused = 404; return; }
+                        }
+                        url = "https://api.cloudflare.com/client/v4/accounts/" + who + "/builds/workers/" + tag + "/builds";
+                    }
+                    string json = await Get(url, token, code => refused = code);
+                    if (json == null) return;
+                    latest = asPages ? CloudflareFeed.ParsePages(json) : CloudflareFeed.ParseWorkers(json);
+                }
+                catch (Exception)
+                {
+                    // No connection or an odd answer: tried again later
+                }
+            });
+            busy = false;
+            if (mine != generation) return; // Stopped or changed while asking
+            if (!asPages) workerTag = tag;
+
+            if (refused != 0)
+            {
+                if (!rejected) { rejected = true; Rejected?.Invoke(refused); }
+                timer.Interval = TimeSpan.FromMinutes(5);
+                return;
+            }
+            rejected = false;
+            if (latest == null) return;
+
+            CloudflareEvent change = tracker.Next(latest);
+            string title = latest.Branch.Length > 0 ? latest.Branch : project;
+            string text = CloudflareFeed.Short(latest.Message, 60);
+            if (latest.State == CloudflareState.Running)
+            {
+                active = true;
+                Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = title, Text = text.Length > 0 ? text : Strings.CloudflareBuilding, Glyph = LocalApi.Glyph("clock") });
+                timer.Interval = TimeSpan.FromSeconds(10);
+            }
+            else
+            {
+                if (active)
+                {
+                    if (latest.State == CloudflareState.Success) Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = title, Text = Strings.CloudflareBuildDone, Glyph = LocalApi.Glyph("check"), Done = true });
+                    else if (latest.State == CloudflareState.Failed) Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = title, Text = Strings.CloudflareBuildFailed, Glyph = LocalApi.Glyph("error"), Error = true });
+                    else Updated?.Invoke(new WatchedActivity { Id = Id, Gone = true });
+                    active = false;
+                }
+                timer.Interval = TimeSpan.FromSeconds(30);
+            }
+            if (change != CloudflareEvent.None) Notice?.Invoke(change, latest);
+        }
+
+        // The body of the answer, or null (the HTTP status of a refusal goes to refused).
+        static async Task<string> Get(string url, string token, Action<int> refused)
+        {
+            using (HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, url))
+            {
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                using (HttpResponseMessage reply = await Http.SendAsync(request))
+                {
+                    if (reply.StatusCode == HttpStatusCode.Unauthorized || reply.StatusCode == HttpStatusCode.Forbidden || reply.StatusCode == HttpStatusCode.NotFound)
+                    {
+                        refused((int)reply.StatusCode);
+                        return null;
+                    }
+                    if (!reply.IsSuccessStatusCode) return null;
+                    return await reply.Content.ReadAsStringAsync();
+                }
+            }
+        }
+    }
+}
