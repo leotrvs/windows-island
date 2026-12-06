@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.12.0
 
 - **Cloudflare builds (off by default):** shows when the build of one Cloudflare site (Workers or Pages) starts, finishes or fails. Each warning can be turned on or off, and there is a pulsing activity while a build runs. It asks `api.cloudflare.com` with a read-only API token you create, kept encrypted on this PC
 
