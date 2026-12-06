@@ -2,6 +2,10 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## 4.12.1
+
+- **Ajustes da Cloudflare:** os campos da Cloudflare não somem mais ao buscar "cloud" nos Ajustes. Agora têm dicas, um link para o painel da Cloudflare e um botão para testar a conexão
+
 ## 4.12.0
 
 - **Builds da Cloudflare (desligado por padrão):** mostra quando a build de um site na Cloudflare (Workers ou Pages) começa, termina ou falha. Cada aviso pode ser ligado ou desligado, e há uma atividade pulsando enquanto a build roda. Consulta `api.cloudflare.com` com um token de API só de leitura que você cria, guardado criptografado neste PC
