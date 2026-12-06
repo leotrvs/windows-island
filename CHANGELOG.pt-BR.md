@@ -2,6 +2,10 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## 4.12.2
+
+- **Ajustes da Cloudflare refeitos:** um passo a passo único, numerado de 1 a 4, com uma dica curta embaixo de cada passo, as permissões do token só de leitura com os nomes exatos do painel da Cloudflare (mudam entre Workers e Pages) e links curtos que abrem o painel e a página de tokens
+
 ## 4.12.1
 
 - **Ajustes da Cloudflare:** os campos da Cloudflare não somem mais ao buscar "cloud" nos Ajustes. Agora têm dicas, um link para o painel da Cloudflare e um botão para testar a conexão
