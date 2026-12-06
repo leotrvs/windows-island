@@ -16,6 +16,8 @@ Windows Island can show when the build of your Cloudflare site starts, finishes 
    - Choose which warnings you want: **a build starts**, **a build finishes**, **a build fails**. Each one can be turned on or off on its own.
    - **Pulsing activity while a build runs** puts the build on the island as a live activity (and, when it ends, a check mark or a cross). Turn it off if you only want the warnings.
 
+4. Click **Test the Cloudflare connection**. It says if it works, or what is wrong (a bad token, a missing permission, a name that was not found).
+
 If Cloudflare refuses the request (a wrong token, missing permission, or a name that does not exist), the island says so once and tries again every 5 minutes.
 
 ## What it does, and what is kept
@@ -41,6 +43,8 @@ O Windows Island pode mostrar quando a build do seu site na Cloudflare começa, 
    - Cole o **ID da conta**, o **nome** do Worker ou do projeto Pages (como aparece no painel) e o **token da API**.
    - Escolha os avisos: **uma build começa**, **uma build termina**, **uma build falha**. Cada um liga e desliga sozinho.
    - **Atividade pulsando enquanto uma build roda** mostra a build na ilha como atividade ao vivo (e, no fim, um check ou um X). Desligue se quiser só os avisos.
+
+4. Clique em **Testar a conexão com a Cloudflare**. Ele diz se funcionou ou o que está errado (token inválido, falta de permissão, nome não encontrado).
 
 Se a Cloudflare recusar o pedido (token errado, falta de permissão ou nome que não existe), a ilha avisa uma vez e tenta de novo a cada 5 minutos.
 

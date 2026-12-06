@@ -144,17 +144,31 @@ namespace WindowsIsland
         // The Cloudflare rows: Workers or Pages, the ids, the token, which warnings to get and the pulsing activity.
         void CloudflareRows()
         {
-            Row("\uE753", "Cloudflare", null, null, SegmentBar(new[] { "Workers", "Pages" }, settings.CloudflareKind == "Pages" ? 1 : 0, i => settings.CloudflareKind = i == 1 ? "Pages" : "Workers"));
-            InputRow(Strings.CloudflareAccountLabel, () => settings.CloudflareAccountId, v => settings.CloudflareAccountId = (v ?? "").Trim(), false);
-            InputRow(Strings.CloudflareProjectLabel, () => settings.CloudflareProject, v => settings.CloudflareProject = (v ?? "").Trim(), false);
-            InputRow(Strings.CloudflareTokenLabel, CloudflareSecrets.LoadToken, v => CloudflareSecrets.SaveToken((v ?? "").Trim()), true);
+            int first = card.Children.Count;
+            // What is needed, in plain steps, before the boxes
+            Row("\uE946", Strings.CloudflareHelpTitle, Strings.CloudflareHelp, null);
+            ActionRow("\uE897", Strings.CloudflareGuide, () => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/leotrvs/windows-island/blob/main/docs/CLOUDFLARE.md") { UseShellExecute = true }); } catch (Exception) { } }, false, true);
+            Row("\uE753", Strings.CloudflareKindLabel, null, null, SegmentBar(new[] { "Workers", "Pages" }, settings.CloudflareKind == "Pages" ? 1 : 0, i => settings.CloudflareKind = i == 1 ? "Pages" : "Workers"));
+            InputRow(Strings.CloudflareAccountLabel, () => settings.CloudflareAccountId, v => settings.CloudflareAccountId = (v ?? "").Trim(), false, Strings.CloudflareAccountHint);
+            InputRow(Strings.CloudflareProjectLabel, () => settings.CloudflareProject, v => settings.CloudflareProject = (v ?? "").Trim(), false, Strings.CloudflareProjectHint);
+            InputRow(Strings.CloudflareTokenLabel, CloudflareSecrets.LoadToken, v => CloudflareSecrets.SaveToken((v ?? "").Trim()), true, Strings.CloudflareTokenHint);
+            // Tries what is typed and says plainly what happened
+            TextBlock result = new TextBlock { FontSize = 12, Foreground = (Brush)FindResource("Secondary"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(60, 0, 14, 10) };
+            bool testing = false;
+            ActionRow("\uE9D5", Strings.CloudflareTest, async () =>
+            {
+                if (testing) return;
+                testing = true;
+                result.Text = Strings.CloudflareTesting;
+                int code = await CloudflareService.Test(settings.CloudflareKind == "Pages", settings.CloudflareAccountId, settings.CloudflareProject, CloudflareSecrets.LoadToken());
+                result.Text = Strings.CloudflareTestResult(code);
+                testing = false;
+            });
+            ((StackPanel)card.Children[card.Children.Count - 1]).Children.Add(result);
             Toggle("\uE768", Strings.CloudflareNotifyStart, null, () => settings.CloudflareNotifyStart, v => settings.CloudflareNotifyStart = v);
             Toggle("\uE73E", Strings.CloudflareNotifyDone, null, () => settings.CloudflareNotifyDone, v => settings.CloudflareNotifyDone = v);
             Toggle("\uE711", Strings.CloudflareNotifyFail, null, () => settings.CloudflareNotifyFail, v => settings.CloudflareNotifyFail = v);
             Toggle("\uE9D9", Strings.CloudflareDotLabel, null, () => settings.CloudflareDot, v => settings.CloudflareDot = v);
-            Button guide = new Button { Content = Strings.CloudflareGuide, Style = (Style)FindResource("LinkButton"), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
-            guide.Click += (s, e) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/leotrvs/windows-island/blob/main/docs/CLOUDFLARE.md") { UseShellExecute = true }); } catch (Exception) { } };
-            Row("\uE897", null, null, null, null, guide);
             ActionRow("\uE74D", Strings.CloudflareForget, () =>
             {
                 CloudflareSecrets.Delete();
@@ -164,10 +178,16 @@ namespace WindowsIsland
                 Apply();
                 Dispatcher.BeginInvoke(new Action(Rebuild), DispatcherPriority.Background);
             }, true);
+            // Searching "cloud" must keep every one of these rows, not only those whose own words say Cloudflare
+            for (int i = first; i < card.Children.Count; i++)
+            {
+                StackPanel row = card.Children[i] as StackPanel;
+                if (row != null && row.Tag is string) row.Tag = (string)row.Tag + "\nCloudflare";
+            }
         }
 
         // A text box (or a password box) under its label; the value is saved when the box loses the focus.
-        void InputRow(string label, Func<string> get, Action<string> set, bool secret)
+        void InputRow(string label, Func<string> get, Action<string> set, bool secret, string hint = null)
         {
             Control box;
             string shown = get() ?? "";
@@ -201,7 +221,7 @@ namespace WindowsIsland
             if (box is TextBox) ((TextBox)box).CaretBrush = new SolidColorBrush(SettingsTheme.Text);
             if (box is PasswordBox) ((PasswordBox)box).CaretBrush = new SolidColorBrush(SettingsTheme.Text);
             Border frame = new Border { CornerRadius = new CornerRadius(8), Background = new SolidColorBrush(SettingsTheme.SegTrack), Child = box, Margin = new Thickness(14, 0, 14, 12) };
-            Row(null, label, null, null, frame);
+            Row(null, label, hint, null, frame);
         }
 
         // Primary, the one with the mouse, all, then each other monitor by the number Windows gives it.

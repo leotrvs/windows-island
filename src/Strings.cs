@@ -286,14 +286,64 @@ namespace WindowsIsland
                                     "Mostra quando a build do seu site na Cloudflare começa, termina ou falha. Consulta api.cloudflare.com com um token só de leitura que você cria; o token fica criptografado neste PC",
                                     "Muestra cuándo la build de tu sitio en Cloudflare empieza, termina o falla. Consulta api.cloudflare.com con un token de solo lectura que creas; el token queda cifrado en este PC",
                                     "Показывает, когда сборка вашего сайта на Cloudflare начинается, заканчивается или падает. Обращается к api.cloudflare.com с токеном только для чтения, который вы создаёте; токен хранится на этом ПК в зашифрованном виде");
-        public static string CloudflareAccountLabel => T("Account ID (32 characters)", "ID da conta (32 caracteres)", "ID de la cuenta (32 caracteres)", "ID аккаунта (32 символа)");
-        public static string CloudflareProjectLabel => T("Worker or Pages project name", "Nome do Worker ou do projeto Pages", "Nombre del Worker o del proyecto Pages", "Имя Worker или проекта Pages");
-        public static string CloudflareTokenLabel => T("API token (Workers: Builds Configuration + Scripts read · Pages: Pages read)", "Token da API (Workers: Builds Configuration + leitura de Scripts · Pages: leitura de Pages)", "Token de API (Workers: Builds Configuration + lectura de Scripts · Pages: lectura de Pages)", "API-токен (Workers: Builds Configuration + чтение Scripts · Pages: чтение Pages)");
-        public static string CloudflareNotifyStart => T("Warn when a build starts", "Avisar quando uma build começar", "Avisar cuando empiece una build", "Сообщать о начале сборки");
-        public static string CloudflareNotifyDone => T("Warn when a build finishes", "Avisar quando uma build terminar", "Avisar cuando termine una build", "Сообщать об окончании сборки");
-        public static string CloudflareNotifyFail => T("Warn when a build fails", "Avisar quando uma build falhar", "Avisar cuando falle una build", "Сообщать об ошибке сборки");
-        public static string CloudflareDotLabel => T("Pulsing activity while a build runs", "Atividade pulsando enquanto uma build roda", "Actividad pulsante mientras corre una build", "Пульсирующая активность во время сборки");
-        public static string CloudflareGuide => T("How to create the token", "Como criar o token", "Cómo crear el token", "Как создать токен");
+        public static string CloudflareAccountLabel => T("Cloudflare account ID (32 characters)",
+                                    "ID da conta da Cloudflare (32 caracteres)",
+                                    "ID de la cuenta de Cloudflare (32 caracteres)",
+                                    "ID аккаунта Cloudflare (32 символа)");
+        public static string CloudflareProjectLabel => T("Cloudflare Worker or Pages project name",
+                                    "Nome do Worker ou do projeto Pages da Cloudflare",
+                                    "Nombre del Worker o del proyecto Pages de Cloudflare",
+                                    "Имя Worker или проекта Pages в Cloudflare");
+        public static string CloudflareTokenLabel => T("Cloudflare API token",
+                                    "Token da API da Cloudflare",
+                                    "Token de API de Cloudflare",
+                                    "API-токен Cloudflare");
+        public static string CloudflareNotifyStart => T("Warn when a Cloudflare build starts",
+                                    "Avisar quando uma build da Cloudflare começar",
+                                    "Avisar cuando empiece una build de Cloudflare",
+                                    "Сообщать о начале сборки Cloudflare");
+        public static string CloudflareNotifyDone => T("Warn when a Cloudflare build finishes",
+                                    "Avisar quando uma build da Cloudflare terminar",
+                                    "Avisar cuando termine una build de Cloudflare",
+                                    "Сообщать об окончании сборки Cloudflare");
+        public static string CloudflareNotifyFail => T("Warn when a Cloudflare build fails",
+                                    "Avisar quando uma build da Cloudflare falhar",
+                                    "Avisar cuando falle una build de Cloudflare",
+                                    "Сообщать об ошибке сборки Cloudflare");
+        public static string CloudflareDotLabel => T("Pulsing activity while a Cloudflare build runs",
+                                    "Atividade pulsando enquanto uma build da Cloudflare roda",
+                                    "Actividad pulsante mientras corre una build de Cloudflare",
+                                    "Пульсирующая активность во время сборки Cloudflare");
+        public static string CloudflareGuide => T("Cloudflare: how to create the token (opens the guide)",
+                                    "Cloudflare: como criar o token (abre o guia)",
+                                    "Cloudflare: cómo crear el token (abre la guía)",
+                                    "Cloudflare: как создать токен (откроется руководство)");
+        public static string CloudflareAccountHint => T("Cloudflare dashboard, Workers & Pages: the Account ID is on the right side of the page", "Painel da Cloudflare, Workers & Pages: o ID da conta fica no lado direito da página", "Panel de Cloudflare, Workers & Pages: el ID de la cuenta está a la derecha de la página", "Панель Cloudflare, Workers & Pages: ID аккаунта справа на странице");
+        public static string CloudflareProjectHint => T("The name of your Worker or Pages project, exactly as in the dashboard list", "O nome do seu Worker ou projeto Pages, igual ao da lista do painel", "El nombre de tu Worker o proyecto Pages, igual que en la lista del panel", "Имя вашего Worker или проекта Pages, как в списке панели");
+        public static string CloudflareTokenHint => T("dash.cloudflare.com/profile/api-tokens, Create Token, Create Custom Token. Workers: Workers Builds Configuration + Workers Scripts. Pages: Cloudflare Pages, Read. Saved encrypted on this PC",
+                                    "dash.cloudflare.com/profile/api-tokens, Create Token, Create Custom Token. Workers: Workers Builds Configuration + Workers Scripts. Pages: Cloudflare Pages, Read. Guardado criptografado neste PC",
+                                    "dash.cloudflare.com/profile/api-tokens, Create Token, Create Custom Token. Workers: Workers Builds Configuration + Workers Scripts. Pages: Cloudflare Pages, Read. Se guarda cifrado en este PC",
+                                    "dash.cloudflare.com/profile/api-tokens, Create Token, Create Custom Token. Workers: Workers Builds Configuration + Workers Scripts. Pages: Cloudflare Pages, Read. Хранится на этом ПК в зашифрованном виде");
+        public static string CloudflareTest => T("Test the Cloudflare connection", "Testar a conexão com a Cloudflare", "Probar la conexión con Cloudflare", "Проверить подключение к Cloudflare");
+        public static string CloudflareTesting => T("Testing\u2026", "Testando\u2026", "Probando\u2026", "Проверка\u2026");
+        public static string CloudflareTestResult(int code)
+        {
+            switch (code)
+            {
+                case 0: return T("Works: Cloudflare answered with your site's builds.", "Funcionou: a Cloudflare respondeu com as builds do seu site.", "Funciona: Cloudflare respondió con las builds de tu sitio.", "Работает: Cloudflare ответила сборками вашего сайта.");
+                case -2: return T("Fill in the Account ID (32 characters), the name and the token first.", "Preencha antes o ID da conta (32 caracteres), o nome e o token.", "Rellena antes el ID de la cuenta (32 caracteres), el nombre y el token.", "Сначала заполните ID аккаунта (32 символа), имя и токен.");
+                case 401: return T("The token is not valid. Create it again and paste it here.", "O token não é válido. Crie de novo e cole aqui.", "El token no es válido. Créalo de nuevo y pégalo aquí.", "Токен недействителен. Создайте заново и вставьте сюда.");
+                case 403: return T("The token has no permission. Check the permissions listed above.", "O token não tem permissão. Confira as permissões listadas acima.", "El token no tiene permiso. Revisa los permisos indicados arriba.", "У токена нет прав. Проверьте права, указанные выше.");
+                case 404: return T("Not found: check the Account ID, the name, and whether it is Workers or Pages.", "Não encontrado: confira o ID da conta, o nome e se é Workers ou Pages.", "No encontrado: revisa el ID de la cuenta, el nombre y si es Workers o Pages.", "Не найдено: проверьте ID аккаунта, имя и выбор Workers или Pages.");
+                default: return T("Could not reach Cloudflare. Check your internet and try again.", "Não consegui falar com a Cloudflare. Confira a internet e tente de novo.", "No pude conectar con Cloudflare. Revisa internet y vuelve a intentar.", "Не удалось связаться с Cloudflare. Проверьте интернет и повторите.");
+            }
+        }
+        public static string CloudflareKindLabel => T("Cloudflare: Workers or Pages", "Cloudflare: Workers ou Pages", "Cloudflare: Workers o Pages", "Cloudflare: Workers или Pages");
+        public static string CloudflareHelpTitle => T("Cloudflare: what you need", "Cloudflare: o que você precisa", "Cloudflare: lo que necesitas", "Cloudflare: что нужно");
+        public static string CloudflareHelp => T("1. Pick Workers or Pages, as your site is hosted.\n2. Account ID: Cloudflare dashboard, Workers & Pages (on the right of the page).\n3. Name: your Worker or Pages project, as shown in the dashboard.\n4. Token: dash.cloudflare.com/profile/api-tokens, Create Custom Token. Workers: a user token with Workers Builds Configuration and Workers Scripts. Pages: Cloudflare Pages, Read. Paste it below; it is kept encrypted on this PC.",
+                                    "1. Escolha Workers ou Pages, conforme a hospedagem do seu site.\n2. ID da conta: painel da Cloudflare, Workers & Pages (à direita da página).\n3. Nome: o do seu Worker ou projeto Pages, como aparece no painel.\n4. Token: dash.cloudflare.com/profile/api-tokens, Create Custom Token. Workers: token de usuário com Workers Builds Configuration e Workers Scripts. Pages: Cloudflare Pages, Read. Cole abaixo; ele fica criptografado neste PC.",
+                                    "1. Elige Workers o Pages, según dónde está tu sitio.\n2. ID de la cuenta: panel de Cloudflare, Workers & Pages (a la derecha de la página).\n3. Nombre: el de tu Worker o proyecto Pages, como se ve en el panel.\n4. Token: dash.cloudflare.com/profile/api-tokens, Create Custom Token. Workers: token de usuario con Workers Builds Configuration y Workers Scripts. Pages: Cloudflare Pages, Read. Pégalo abajo; queda cifrado en este PC.",
+                                    "1. Выберите Workers или Pages, в зависимости от хостинга сайта.\n2. ID аккаунта: панель Cloudflare, Workers & Pages (справа на странице).\n3. Имя: вашего Worker или проекта Pages, как в панели.\n4. Токен: dash.cloudflare.com/profile/api-tokens, Create Custom Token. Workers: пользовательский токен с Workers Builds Configuration и Workers Scripts. Pages: Cloudflare Pages, Read. Вставьте ниже; он хранится на этом ПК в зашифрованном виде.");
         public static string CloudflareForget => T("Forget the Cloudflare data", "Esquecer os dados da Cloudflare", "Olvidar los datos de Cloudflare", "Забыть данные Cloudflare");
         public static string CloudflareBuilding => T("Building\u2026", "Construindo\u2026", "Construyendo\u2026", "Сборка\u2026");
         public static string CloudflareBuildStarted => T("Build started", "Build iniciada", "Build iniciada", "Сборка началась");
