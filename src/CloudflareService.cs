@@ -133,6 +133,36 @@ namespace WindowsIsland
             if (change != CloudflareEvent.None) Notice?.Invoke(change, latest);
         }
 
+        // Settings' "Test the connection": one look with what is typed. 0 works, 401/403/404 refused, -1 no answer, -2 something missing or not valid.
+        public static async Task<int> Test(bool usePages, string accountId, string projectName, string token)
+        {
+            string who = (accountId ?? "").Trim(), name = (projectName ?? "").Trim(), key = (token ?? "").Trim();
+            if (!CloudflareFeed.ValidAccount(who) || !CloudflareFeed.ValidName(name) || !CloudflareFeed.ValidToken(key)) return -2;
+            int refused = 0;
+            try
+            {
+                return await Task.Run(async () =>
+                {
+                    string url;
+                    if (usePages) url = "https://api.cloudflare.com/client/v4/accounts/" + who + "/pages/projects/" + name + "/deployments?per_page=1";
+                    else
+                    {
+                        string scripts = await Get("https://api.cloudflare.com/client/v4/accounts/" + who + "/workers/scripts", key, code => refused = code);
+                        if (scripts == null) return refused != 0 ? refused : -1;
+                        string tag = CloudflareFeed.ParseWorkerTag(scripts, name);
+                        if (tag.Length == 0) return 404;
+                        url = "https://api.cloudflare.com/client/v4/accounts/" + who + "/builds/workers/" + tag + "/builds";
+                    }
+                    string json = await Get(url, key, code => refused = code);
+                    return json != null ? 0 : refused != 0 ? refused : -1;
+                });
+            }
+            catch (Exception)
+            {
+                return -1;
+            }
+        }
+
         // The body of the answer, or null (the HTTP status of a refusal goes to refused).
         static async Task<string> Get(string url, string token, Action<int> refused)
         {
