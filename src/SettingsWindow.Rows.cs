@@ -145,14 +145,19 @@ namespace WindowsIsland
         void CloudflareRows()
         {
             int first = card.Children.Count;
-            // What is needed, in plain steps, before the boxes
-            Row("\uE946", Strings.CloudflareHelpTitle, Strings.CloudflareHelp, null);
-            ActionRow("\uE753", Strings.CloudflareDashboard, () => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://dash.cloudflare.com/") { UseShellExecute = true }); } catch (Exception) { } }, false, true);
-            ActionRow("\uE897", Strings.CloudflareGuide, () => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/leotrvs/windows-island/blob/main/docs/CLOUDFLARE.md") { UseShellExecute = true }); } catch (Exception) { } }, false, true);
-            Row("\uE753", Strings.CloudflareKindLabel, null, null, SegmentBar(new[] { "Workers", "Pages" }, settings.CloudflareKind == "Pages" ? 1 : 0, i => settings.CloudflareKind = i == 1 ? "Pages" : "Workers"));
+            // The same four steps, in order, each with its own short hint
+            Action<string> open = url => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); } catch (Exception) { } };
+            ActionRow("\uE753", "Cloudflare", () => open("https://dash.cloudflare.com/"), false, true);
+            Row("\uE753", Strings.CloudflareKindLabel, Strings.CloudflareKindHint, null, SegmentBar(new[] { "Workers", "Pages" }, settings.CloudflareKind == "Pages" ? 1 : 0, i =>
+            {
+                settings.CloudflareKind = i == 1 ? "Pages" : "Workers";
+                Dispatcher.BeginInvoke(new Action(Rebuild), DispatcherPriority.Background); // The permissions in step 4 depend on it
+            }));
             InputRow(Strings.CloudflareAccountLabel, () => settings.CloudflareAccountId, v => settings.CloudflareAccountId = (v ?? "").Trim(), false, Strings.CloudflareAccountHint);
             InputRow(Strings.CloudflareProjectLabel, () => settings.CloudflareProject, v => settings.CloudflareProject = (v ?? "").Trim(), false, Strings.CloudflareProjectHint);
-            InputRow(Strings.CloudflareTokenLabel, CloudflareSecrets.LoadToken, v => CloudflareSecrets.SaveToken((v ?? "").Trim()), true, Strings.CloudflareTokenHint);
+            Row("\uE192", Strings.CloudflareTokenLabel, Strings.CloudflareTokenHint(settings.CloudflareKind == "Pages"), null);
+            ActionRow("\uE71B", Strings.CloudflareTokenPage, () => open("https://dash.cloudflare.com/profile/api-tokens"), false, true);
+            InputRow(Strings.CloudflareTokenField, CloudflareSecrets.LoadToken, v => CloudflareSecrets.SaveToken((v ?? "").Trim()), true, Strings.CloudflareTokenFieldHint);
             // Tries what is typed and says plainly what happened
             TextBlock result = new TextBlock { FontSize = 12, Foreground = (Brush)FindResource("Secondary"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(60, 0, 14, 10) };
             bool testing = false;
@@ -170,6 +175,7 @@ namespace WindowsIsland
             Toggle("\uE73E", Strings.CloudflareNotifyDone, null, () => settings.CloudflareNotifyDone, v => settings.CloudflareNotifyDone = v);
             Toggle("\uE711", Strings.CloudflareNotifyFail, null, () => settings.CloudflareNotifyFail, v => settings.CloudflareNotifyFail = v);
             Toggle("\uE9D9", Strings.CloudflareDotLabel, null, () => settings.CloudflareDot, v => settings.CloudflareDot = v);
+            ActionRow("\uE897", Strings.CloudflareGuide, () => open("https://github.com/leotrvs/windows-island/blob/main/docs/CLOUDFLARE.md"), false, true);
             ActionRow("\uE74D", Strings.CloudflareForget, () =>
             {
                 CloudflareSecrets.Delete();
