@@ -2,6 +2,10 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## 4.12.4
+
+- **Layout do card da Cloudflare:** o card da build agora mostra o branch, depois o status e o tempo e, embaixo, a mensagem do commit inteira (quebrando em até três linhas) em vez de uma linha cortada
+
 ## 4.12.3
 
 - **Tempo da build da Cloudflare:** enquanto uma build roda, a ilha mostra há quanto tempo ela está rodando e conta ao vivo (por exemplo "Construindo há 2m 14s"). Quando termina, diz quanto tempo levou

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.12.4
+
+- **Cloudflare card layout:** the build card now shows the branch, then the status and time, then the whole commit message below (wrapped up to three lines) instead of one cut-off line
+
 ## 4.12.3
 
 - **Cloudflare build time:** while a build runs, the island shows how long it has been going and counts it live (for example "Building for 2m 14s"). When it finishes, it says how long it took
