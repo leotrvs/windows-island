@@ -14,6 +14,37 @@ namespace WindowsIsland.Tests
 
         static CloudflareBuild Build(string id, CloudflareState state) { return new CloudflareBuild { Id = id, State = state }; }
 
+        [Theory]
+        [InlineData(0, "0s")]
+        [InlineData(45, "45s")]
+        [InlineData(134, "2m 14s")]
+        [InlineData(3900, "1h 05m")]
+        [InlineData(-5, "0s")]
+        public void ADurationIsShort(int seconds, string expected)
+        {
+            Assert.Equal(expected, CloudflareFeed.Duration(System.TimeSpan.FromSeconds(seconds)));
+        }
+
+        [Fact]
+        public void ARunningBuildCountsFromItsStartAndAFinishedOneStops()
+        {
+            System.DateTime start = new System.DateTime(2026, 12, 6, 10, 0, 0, System.DateTimeKind.Utc);
+            CloudflareBuild running = new CloudflareBuild { Created = start };
+            Assert.Equal(System.TimeSpan.FromSeconds(134), running.Elapsed(start.AddSeconds(134)));
+            CloudflareBuild done = new CloudflareBuild { Created = start, Finished = start.AddSeconds(90) };
+            Assert.Equal(System.TimeSpan.FromSeconds(90), done.Elapsed(start.AddHours(3)));
+            Assert.Equal(System.TimeSpan.Zero, running.Elapsed(start.AddSeconds(-10)));
+        }
+
+        [Fact]
+        public void TheFinishTimeIsReadFromWorkersAndPages()
+        {
+            string w = "{\"result\":[{\"build_uuid\":\"x\",\"build_outcome\":\"success\",\"created_on\":\"2026-12-06T10:00:00Z\",\"stopped_on\":\"2026-12-06T10:02:14Z\"}]}";
+            Assert.Equal(System.TimeSpan.FromSeconds(134), CloudflareFeed.ParseWorkers(w).Elapsed(System.DateTime.UtcNow));
+            string p = "{\"result\":[{\"id\":\"a\",\"created_on\":\"2026-12-06T10:00:00Z\",\"latest_stage\":{\"name\":\"deploy\",\"status\":\"success\",\"ended_on\":\"2026-12-06T10:01:00Z\"}}]}";
+            Assert.Equal(System.TimeSpan.FromSeconds(60), CloudflareFeed.ParsePages(p).Elapsed(System.DateTime.UtcNow));
+        }
+
         [Fact]
         public void TheNewestWorkersBuildIsRead()
         {

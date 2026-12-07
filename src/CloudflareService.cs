@@ -18,7 +18,9 @@ namespace WindowsIsland
 
         const string Id = "cloudflare";
         static readonly HttpClient Http = Make();
-        readonly DispatcherTimer timer;
+        readonly DispatcherTimer timer, tick;
+        CloudflareBuild running;
+        string runningTitle = "";
         CloudflareTracker tracker = new CloudflareTracker();
         bool pages, busy, rejected, active;
         string account = "", project = "", workerTag = "";
@@ -35,6 +37,8 @@ namespace WindowsIsland
         {
             timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(30) };
             timer.Tick += (s, e) => Poll();
+            tick = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(1) };
+            tick.Tick += (s, e) => ShowRunning();
         }
 
         public void Start(bool usePages, string accountId, string projectName)
@@ -52,6 +56,8 @@ namespace WindowsIsland
         {
             generation++;
             timer.Stop();
+            tick.Stop();
+            running = null;
             if (active) Updated?.Invoke(new WatchedActivity { Id = Id, Gone = true });
             active = false;
             busy = false;
@@ -116,14 +122,20 @@ namespace WindowsIsland
             if (latest.State == CloudflareState.Running)
             {
                 active = true;
-                Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = title, Text = text.Length > 0 ? text : Strings.CloudflareBuilding, Glyph = LocalApi.Glyph("clock") });
+                running = latest;
+                runningTitle = title;
+                ShowRunning();
+                tick.Start();
                 timer.Interval = TimeSpan.FromSeconds(10);
             }
             else
             {
+                tick.Stop();
+                running = null;
                 if (active)
                 {
-                    if (latest.State == CloudflareState.Success) Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = title, Text = Strings.CloudflareBuildDone, Glyph = LocalApi.Glyph("check"), Done = true });
+                    string took = latest.Finished > latest.Created ? CloudflareFeed.Duration(latest.Elapsed(DateTime.UtcNow)) : "";
+                    if (latest.State == CloudflareState.Success) Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = title, Text = took.Length > 0 ? Strings.CloudflareBuildDoneIn(took) : Strings.CloudflareBuildDone, Glyph = LocalApi.Glyph("check"), Done = true });
                     else if (latest.State == CloudflareState.Failed) Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = title, Text = Strings.CloudflareBuildFailed, Glyph = LocalApi.Glyph("error"), Error = true });
                     else Updated?.Invoke(new WatchedActivity { Id = Id, Gone = true });
                     active = false;
@@ -131,6 +143,16 @@ namespace WindowsIsland
                 timer.Interval = TimeSpan.FromSeconds(30);
             }
             if (change != CloudflareEvent.None) Notice?.Invoke(change, latest);
+        }
+
+        // The running build with how long it has been going, redrawn every second so the clock is live.
+        void ShowRunning()
+        {
+            if (running == null) return;
+            string text = CloudflareFeed.Short(running.Message, 60);
+            string time = running.Created == DateTime.MinValue ? "" : CloudflareFeed.Duration(running.Elapsed(DateTime.UtcNow));
+            string line = time.Length == 0 ? (text.Length > 0 ? text : Strings.CloudflareBuilding) : Strings.CloudflareBuildingFor(time) + (text.Length > 0 ? " \u00B7 " + text : "");
+            Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = runningTitle, Text = line, Glyph = LocalApi.Glyph("clock") });
         }
 
         // Settings' "Test the connection": one look with what is typed. 0 works, 401/403/404 refused, -1 no answer, -2 something missing or not valid.
