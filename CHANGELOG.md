@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.12.3
+
+- **Cloudflare build time:** while a build runs, the island shows how long it has been going and counts it live (for example "Building for 2m 14s"). When it finishes, it says how long it took
+
 ## 4.12.2
 
 - **Cloudflare settings redone:** one numbered four-step flow with a short hint under each step, the read-only token permissions named exactly as the Cloudflare dashboard shows them (they change with Workers or Pages), and short links that open the dashboard and the token page

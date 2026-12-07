@@ -2,6 +2,10 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## 4.12.3
+
+- **Tempo da build da Cloudflare:** enquanto uma build roda, a ilha mostra há quanto tempo ela está rodando e conta ao vivo (por exemplo "Construindo há 2m 14s"). Quando termina, diz quanto tempo levou
+
 ## 4.12.2
 
 - **Ajustes da Cloudflare refeitos:** um passo a passo único, numerado de 1 a 4, com uma dica curta embaixo de cada passo, as permissões do token só de leitura com os nomes exatos do painel da Cloudflare (mudam entre Workers e Pages) e links curtos que abrem o painel e a página de tokens
