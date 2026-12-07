@@ -70,15 +70,21 @@ namespace WindowsIsland
             ExternalList.Children.Clear();
             foreach (ApiActivity a in list.Take(3))
             {
-                Grid row = new Grid { Height = 38 };
+                Grid row = new Grid { MinHeight = 38, Margin = new Thickness(0, 0, 0, 4) };
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 row.Children.Add(new TextBlock { Text = a.IconGlyph, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 16, Foreground = ActivityBrush(a), VerticalAlignment = VerticalAlignment.Center });
                 StackPanel text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 text.Children.Add(new TextBlock { Text = a.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
-                string caption = string.IsNullOrEmpty(a.Text) ? a.App : a.App + " \u00B7 " + a.Text;
+                // A text with a second line (the Cloudflare build: status and time, then the commit) shows that line whole, wrapped, instead of cut
+                int cut = a.Text == null ? -1 : a.Text.IndexOf('\n');
+                string head = cut >= 0 ? a.Text.Substring(0, cut).Trim() : a.Text;
+                string more = cut >= 0 ? a.Text.Substring(cut + 1).Trim() : "";
+                string caption = string.IsNullOrEmpty(head) ? a.App : a.App + " \u00B7 " + head;
                 text.Children.Add(new TextBlock { Text = caption, FontSize = 11, Foreground = (Brush)FindResource("Secondary"), TextTrimming = TextTrimming.CharacterEllipsis });
+                if (more.Length > 0)
+                    text.Children.Add(new TextBlock { Text = more, FontSize = 11.5, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap, MaxHeight = 48, TextTrimming = TextTrimming.CharacterEllipsis });
                 if (a.Progress >= 0)
                 {
                     Grid track = new Grid { Height = 3, Margin = new Thickness(0, 3, 0, 0) };
