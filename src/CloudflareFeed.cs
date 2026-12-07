@@ -12,7 +12,15 @@ namespace WindowsIsland
     {
         public string Id = "", Branch = "", Message = "";
         public CloudflareState State = CloudflareState.Running;
-        public DateTime Created = DateTime.MinValue;
+        public DateTime Created = DateTime.MinValue, Finished = DateTime.MinValue;
+
+        // How long it ran (finished) or has been running (now), never negative.
+        public TimeSpan Elapsed(DateTime nowUtc)
+        {
+            if (Created == DateTime.MinValue) return TimeSpan.Zero;
+            DateTime end = Finished > Created ? Finished : nowUtc;
+            return end > Created ? end - Created : TimeSpan.Zero;
+        }
     }
 
     enum CloudflareEvent { None, Started, Done, Failed }
@@ -36,6 +44,7 @@ namespace WindowsIsland
                 string outcome = Text(item, "build_outcome").ToLowerInvariant();
                 string status = Text(item, "status").ToLowerInvariant();
                 build.State = Outcome(outcome, status);
+                build.Finished = Time(Text(item, "stopped_on"));
                 JsonElement meta;
                 if (item.TryGetProperty("build_trigger_metadata", out meta) && meta.ValueKind == JsonValueKind.Object)
                 {
@@ -58,6 +67,7 @@ namespace WindowsIsland
                 {
                     name = Text(stage, "name").ToLowerInvariant();
                     status = Text(stage, "status").ToLowerInvariant();
+                    build.Finished = Time(Text(stage, "ended_on"));
                 }
                 if (status == "failure" || status == "failed") build.State = CloudflareState.Failed;
                 else if (status == "canceled" || status == "cancelled" || status == "skipped") build.State = CloudflareState.Canceled;
@@ -133,6 +143,21 @@ namespace WindowsIsland
             {
                 return null; // Not what was expected
             }
+        }
+
+        static DateTime Time(string text)
+        {
+            DateTime time;
+            return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out time) ? time : DateTime.MinValue;
+        }
+
+        // "45s", "2m 14s", "1h 05m": the same in every language.
+        public static string Duration(TimeSpan span)
+        {
+            int total = span.TotalSeconds < 0 ? 0 : (int)span.TotalSeconds;
+            if (total >= 3600) return string.Format(CultureInfo.InvariantCulture, "{0}h {1:00}m", total / 3600, total % 3600 / 60);
+            if (total >= 60) return string.Format(CultureInfo.InvariantCulture, "{0}m {1:00}s", total / 60, total % 60);
+            return total + "s";
         }
 
         static string Text(JsonElement item, string name)

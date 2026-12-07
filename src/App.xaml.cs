@@ -222,7 +222,7 @@ namespace WindowsIsland
                 if (kind == CloudflareEvent.Started && settings.CloudflareNotifyStart)
                     MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildStarted, Text = line, IconGlyph = LocalApi.Glyph("clock"), Seconds = 5 });
                 else if (kind == CloudflareEvent.Done && settings.CloudflareNotifyDone)
-                    MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildDone, Text = line, IconGlyph = LocalApi.Glyph("check"), Seconds = 6 });
+                    MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = build.Finished > build.Created ? Strings.CloudflareBuildDoneIn(CloudflareFeed.Duration(build.Elapsed(DateTime.UtcNow))) : Strings.CloudflareBuildDone, Text = line, IconGlyph = LocalApi.Glyph("check"), Seconds = 6 });
                 else if (kind == CloudflareEvent.Failed && settings.CloudflareNotifyFail)
                     MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildFailed, Text = line, IconGlyph = LocalApi.Glyph("error"), Seconds = 8 });
             };

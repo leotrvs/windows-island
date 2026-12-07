@@ -374,6 +374,8 @@ namespace WindowsIsland
                                     "Полное руководство");
         public static string CloudflareForget => T("Forget the Cloudflare data", "Esquecer os dados da Cloudflare", "Olvidar los datos de Cloudflare", "Забыть данные Cloudflare");
         public static string CloudflareBuilding => T("Building\u2026", "Construindo\u2026", "Construyendo\u2026", "Сборка\u2026");
+        public static string CloudflareBuildingFor(string time) => T("Building for " + time, "Construindo há " + time, "Construyendo hace " + time, "Сборка идёт " + time);
+        public static string CloudflareBuildDoneIn(string time) => T("Build finished in " + time, "Build pronta em " + time, "Build lista en " + time, "Сборка готова за " + time);
         public static string CloudflareBuildStarted => T("Build started", "Build iniciada", "Build iniciada", "Сборка началась");
         public static string CloudflareBuildDone => T("Build finished", "Build pronta", "Build lista", "Сборка готова");
         public static string CloudflareBuildFailed => T("Build failed", "Build falhou", "La build falló", "Сборка не удалась");
