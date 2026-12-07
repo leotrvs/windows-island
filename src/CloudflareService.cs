@@ -118,7 +118,7 @@ namespace WindowsIsland
 
             CloudflareEvent change = tracker.Next(latest);
             string title = latest.Branch.Length > 0 ? latest.Branch : project;
-            string text = CloudflareFeed.Short(latest.Message, 60);
+            string text = CloudflareFeed.Short(latest.Message, 160);
             if (latest.State == CloudflareState.Running)
             {
                 active = true;
@@ -135,8 +135,8 @@ namespace WindowsIsland
                 if (active)
                 {
                     string took = latest.Finished > latest.Created ? CloudflareFeed.Duration(latest.Elapsed(DateTime.UtcNow)) : "";
-                    if (latest.State == CloudflareState.Success) Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = title, Text = took.Length > 0 ? Strings.CloudflareBuildDoneIn(took) : Strings.CloudflareBuildDone, Glyph = LocalApi.Glyph("check"), Done = true });
-                    else if (latest.State == CloudflareState.Failed) Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = title, Text = Strings.CloudflareBuildFailed, Glyph = LocalApi.Glyph("error"), Error = true });
+                    if (latest.State == CloudflareState.Success) Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = title, Text = Lines(took.Length > 0 ? Strings.CloudflareBuildDoneIn(took) : Strings.CloudflareBuildDone, text), Glyph = LocalApi.Glyph("check"), Done = true });
+                    else if (latest.State == CloudflareState.Failed) Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = title, Text = Lines(Strings.CloudflareBuildFailed, text), Glyph = LocalApi.Glyph("error"), Error = true });
                     else Updated?.Invoke(new WatchedActivity { Id = Id, Gone = true });
                     active = false;
                 }
@@ -145,13 +145,17 @@ namespace WindowsIsland
             if (change != CloudflareEvent.None) Notice?.Invoke(change, latest);
         }
 
+        // The status on the first line, the commit message whole on the next
+        static string Lines(string status, string message) { return message.Length > 0 ? status + "\n" + message : status; }
+
         // The running build with how long it has been going, redrawn every second so the clock is live.
         void ShowRunning()
         {
             if (running == null) return;
-            string text = CloudflareFeed.Short(running.Message, 60);
+            string text = CloudflareFeed.Short(running.Message, 160);
             string time = running.Created == DateTime.MinValue ? "" : CloudflareFeed.Duration(running.Elapsed(DateTime.UtcNow));
-            string line = time.Length == 0 ? (text.Length > 0 ? text : Strings.CloudflareBuilding) : Strings.CloudflareBuildingFor(time) + (text.Length > 0 ? " \u00B7 " + text : "");
+            string status = time.Length == 0 ? Strings.CloudflareBuilding : Strings.CloudflareBuildingFor(time);
+            string line = text.Length > 0 ? status + "\n" + text : status;
             Updated?.Invoke(new WatchedActivity { Id = Id, App = Strings.MenuCloudflare, Title = runningTitle, Text = line, Glyph = LocalApi.Glyph("clock") });
         }
 

@@ -573,7 +573,7 @@ namespace WindowsIsland
             const string cloudflareSample = "main \u00B7 Update the homepage";
             clips.Add(("cloudflare-building", View.Idle, () =>
             {
-                BuildExternal(new List<ApiActivity> { new ApiActivity { Id = "cloudflare", App = Strings.MenuCloudflare, Title = "main", Text = "Update the homepage", Progress = -1, IconGlyph = LocalApi.Glyph("clock"), State = "running", Updated = DateTime.UtcNow } });
+                BuildExternal(new List<ApiActivity> { new ApiActivity { Id = "cloudflare", App = Strings.MenuCloudflare, Title = "main", Text = "Building for 2m 14s\nUpdate the homepage and the pricing page", Progress = -1, IconGlyph = LocalApi.Glyph("clock"), State = "running", Updated = DateTime.UtcNow } });
                 forced = View.ExternalCompact; Recompute();
             }, 3.2));
             clips.Add(("cloudflare-done", View.Idle, () => { forced = View.Banner; Recompute(); banners.Enqueue(new BannerItem { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildDone, Subtitle = cloudflareSample, Glyph = LocalApi.Glyph("check"), Seconds = 5 }); NextBanner(); }, 3.4));
