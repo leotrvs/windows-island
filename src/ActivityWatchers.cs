@@ -16,12 +16,23 @@ namespace WindowsIsland
         public bool Done, Gone, Error;
     }
 
+    static class ActivityWatch
+    {
+        public static bool Running(string processName)
+        {
+            Process[] found = Process.GetProcessesByName(processName);
+            foreach (Process process in found) process.Dispose();
+            return found.Length > 0;
+        }
+    }
+
     // OBS recording or streaming, from the lines OBS writes in its own log (read only; OBS is not touched).
     sealed class ObsService
     {
         public event Action<WatchedActivity> Updated;
 
         readonly DispatcherTimer timer;
+        readonly Poller poller = new Poller();
         bool recording, streaming;
 
         public ObsService(Dispatcher dispatcher)
@@ -40,6 +51,7 @@ namespace WindowsIsland
         public void Stop()
         {
             timer.Stop();
+            poller.Cancel();
             Report("obs-rec", false, TimeSpan.Zero, ref recording);
             Report("obs-live", false, TimeSpan.Zero, ref streaming);
         }
@@ -53,30 +65,32 @@ namespace WindowsIsland
 
         void Poll()
         {
-            try
+            poller.Run(Read, found =>
             {
-                TimeSpan? rec = null, live = null;
-                if (Process.GetProcessesByName("obs64").Length > 0)
+                TimeSpan now = DateTime.Now.TimeOfDay;
+                Report("obs-rec", found.rec.HasValue, found.rec.HasValue ? ObsLog.Since(found.rec.Value, now) : TimeSpan.Zero, ref recording);
+                Report("obs-live", found.live.HasValue, found.live.HasValue ? ObsLog.Since(found.live.Value, now) : TimeSpan.Zero, ref streaming);
+            });
+        }
+
+        // When the recording and the stream started, from the log, or nothing. Runs off the window's thread.
+        static (TimeSpan? rec, TimeSpan? live) Read()
+        {
+            TimeSpan? rec = null, live = null;
+            if (ActivityWatch.Running("obs64"))
+            {
+                string path = LatestLog();
+                if (path != null)
                 {
-                    string path = LatestLog();
-                    if (path != null)
+                    using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
                     {
-                        using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                        {
-                            const int Tail = 256 * 1024;
-                            if (stream.Length > Tail) stream.Seek(-Tail, SeekOrigin.End);
-                            using (StreamReader reader = new StreamReader(stream)) ObsLog.Read(reader.ReadToEnd(), out rec, out live);
-                        }
+                        const int Tail = 256 * 1024;
+                        if (stream.Length > Tail) stream.Seek(-Tail, SeekOrigin.End);
+                        using (StreamReader reader = new StreamReader(stream)) ObsLog.Read(reader.ReadToEnd(), out rec, out live);
                     }
                 }
-                TimeSpan now = DateTime.Now.TimeOfDay;
-                Report("obs-rec", rec.HasValue, rec.HasValue ? ObsLog.Since(rec.Value, now) : TimeSpan.Zero, ref recording);
-                Report("obs-live", live.HasValue, live.HasValue ? ObsLog.Since(live.Value, now) : TimeSpan.Zero, ref streaming);
             }
-            catch (Exception)
-            {
-                // The log is a help: tried again on the next tick
-            }
+            return (rec, live);
         }
 
         void Report(string id, bool on, TimeSpan elapsed, ref bool was)
@@ -106,6 +120,7 @@ namespace WindowsIsland
         public event Action<WatchedActivity> Updated;
 
         readonly DispatcherTimer timer;
+        readonly Poller poller = new Poller();
         bool recording;
         DateTime seenSince = DateTime.MinValue;
 
@@ -125,47 +140,52 @@ namespace WindowsIsland
         public void Stop()
         {
             timer.Stop();
+            poller.Cancel();
             if (recording) Updated?.Invoke(new WatchedActivity { Id = "gamebar-rec", Gone = true });
             recording = false;
         }
 
         void Poll()
         {
-            try
+            poller.Run(Recording, Show);
+        }
+
+        // The video being written right now, or null. Runs off the window's thread.
+        static string Recording()
+        {
+            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Captures");
+            FileInfo newest = Directory.Exists(folder)
+                ? new DirectoryInfo(folder).GetFiles("*.mp4").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault()
+                : null;
+            bool on = false;
+            if (newest != null && DateTime.UtcNow - newest.LastWriteTimeUtc < TimeSpan.FromSeconds(6))
             {
-                string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Captures");
-                FileInfo newest = Directory.Exists(folder)
-                    ? new DirectoryInfo(folder).GetFiles("*.mp4").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault()
-                    : null;
-                bool on = false;
-                if (newest != null && DateTime.UtcNow - newest.LastWriteTimeUtc < TimeSpan.FromSeconds(6))
+                try
                 {
-                    try
-                    {
-                        using (new FileStream(newest.FullName, FileMode.Open, FileAccess.Read, FileShare.None)) { }
-                    }
-                    catch (IOException)
-                    {
-                        on = true; // Still being written
-                    }
+                    using (new FileStream(newest.FullName, FileMode.Open, FileAccess.Read, FileShare.None)) { }
                 }
-                if (!on)
+                catch (IOException)
                 {
-                    if (recording) Updated?.Invoke(new WatchedActivity { Id = "gamebar-rec", Gone = true });
-                    recording = false;
-                    seenSince = DateTime.MinValue;
-                    return;
+                    on = true; // Still being written
                 }
-                DateTime start = ObsLog.StartFromName(newest.Name) ?? (seenSince == DateTime.MinValue ? (seenSince = DateTime.Now) : seenSince);
-                TimeSpan elapsed = DateTime.Now - start;
-                if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero;
-                recording = true;
-                Updated?.Invoke(new WatchedActivity { Id = "gamebar-rec", App = "Xbox Game Bar", Title = Strings.ObsRecording, Text = ObsLog.Clock(elapsed), Glyph = "\uE7C8" });
             }
-            catch (Exception)
+            return on ? newest.Name : null;
+        }
+
+        void Show(string video)
+        {
+            if (video == null)
             {
-                // Tried again on the next tick
+                if (recording) Updated?.Invoke(new WatchedActivity { Id = "gamebar-rec", Gone = true });
+                recording = false;
+                seenSince = DateTime.MinValue;
+                return;
             }
+            DateTime start = ObsLog.StartFromName(video) ?? (seenSince == DateTime.MinValue ? (seenSince = DateTime.Now) : seenSince);
+            TimeSpan elapsed = DateTime.Now - start;
+            if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero;
+            recording = true;
+            Updated?.Invoke(new WatchedActivity { Id = "gamebar-rec", App = "Xbox Game Bar", Title = Strings.ObsRecording, Text = ObsLog.Clock(elapsed), Glyph = "\uE7C8" });
         }
     }
 
@@ -176,6 +196,7 @@ namespace WindowsIsland
         public event Action<WatchedActivity> Updated;
 
         readonly DispatcherTimer timer;
+        readonly Poller poller = new Poller();
         bool installing, rebootShown;
         DateTime rebootAt = DateTime.MinValue;
 
@@ -195,6 +216,7 @@ namespace WindowsIsland
         public void Stop()
         {
             timer.Stop();
+            poller.Cancel();
             if (installing) Updated?.Invoke(new WatchedActivity { Id = "wu-install", Gone = true });
             installing = false;
         }
@@ -232,35 +254,38 @@ namespace WindowsIsland
 
         void Poll()
         {
-            try
-            {
-                // Installing: the update client said an install started and has not said it finished, and Windows' servicing
-                // process is working on it
-                bool busy = Process.GetProcessesByName("TiWorker").Length > 0;
-                bool now = busy && InstallStarted();
-                if (now)
-                    Updated?.Invoke(new WatchedActivity { Id = "wu-install", App = "Windows", Title = Strings.WuInstalling, Glyph = "" });
-                else if (installing)
-                    Updated?.Invoke(new WatchedActivity { Id = "wu-install", Gone = true });
-                installing = now;
+            poller.Run(Read, found => Show(found.busy, found.installing, found.reboot));
+        }
 
-                // The restart notice shows once per run of the island, for a minute and a half
-                if (!rebootShown && !busy && RebootNeeded())
-                {
-                    rebootShown = true;
-                    rebootAt = DateTime.Now;
-                }
-                if (rebootShown && DateTime.Now - rebootAt < TimeSpan.FromSeconds(90))
-                    Updated?.Invoke(new WatchedActivity { Id = "wu-reboot", App = "Windows", Title = Strings.WuReboot, Glyph = "" });
-                else if (rebootShown && rebootAt != DateTime.MinValue)
-                {
-                    Updated?.Invoke(new WatchedActivity { Id = "wu-reboot", Gone = true });
-                    rebootAt = DateTime.MinValue;
-                }
-            }
-            catch (Exception)
+        // Runs off the window's thread.
+        static (bool busy, bool installing, bool reboot) Read()
+        {
+            bool busy = ActivityWatch.Running("TiWorker");
+            return (busy, busy && InstallStarted(), !busy && RebootNeeded());
+        }
+
+        void Show(bool busy, bool now, bool reboot)
+        {
+            // Installing: the update client said an install started and has not said it finished, and Windows' servicing
+            // process is working on it
+            if (now)
+                Updated?.Invoke(new WatchedActivity { Id = "wu-install", App = "Windows", Title = Strings.WuInstalling, Glyph = "" });
+            else if (installing)
+                Updated?.Invoke(new WatchedActivity { Id = "wu-install", Gone = true });
+            installing = now;
+
+            // The restart notice shows once per run of the island, for a minute and a half
+            if (!rebootShown && !busy && reboot)
             {
-                // Tried again on the next tick
+                rebootShown = true;
+                rebootAt = DateTime.Now;
+            }
+            if (rebootShown && DateTime.Now - rebootAt < TimeSpan.FromSeconds(90))
+                Updated?.Invoke(new WatchedActivity { Id = "wu-reboot", App = "Windows", Title = Strings.WuReboot, Glyph = "" });
+            else if (rebootShown && rebootAt != DateTime.MinValue)
+            {
+                Updated?.Invoke(new WatchedActivity { Id = "wu-reboot", Gone = true });
+                rebootAt = DateTime.MinValue;
             }
         }
     }

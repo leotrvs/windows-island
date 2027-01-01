@@ -111,6 +111,7 @@ namespace WindowsIsland
             int wait = 6; // Seconds; doubles after a failure up to five minutes, and starts over once connected
             while (!stop.IsCancellationRequested)
             {
+                bool dropped = false; // It was connected and the connection broke
                 try
                 {
                     await Session(clientId, stop);
@@ -118,6 +119,7 @@ namespace WindowsIsland
                 catch (OperationCanceledException) when (stop.IsCancellationRequested) { return; }
                 catch (Exception)
                 {
+                    dropped = Status == State.Connected;
                     if (Status != State.Refused && Status != State.NeedsSetup) Set(stop, State.Failed, "", false, false);
                 }
 
@@ -129,7 +131,7 @@ namespace WindowsIsland
                     catch (OperationCanceledException) { return; }
                 }
 
-                if (Status == State.Connected) wait = 6;
+                if (dropped || Status == State.Connected) wait = 6;
                 else wait = Math.Min(wait * 2, 300);
                 if (Status != State.Failed) Set(stop, State.WaitingForDiscord, "", false, false);
                 try { await Task.Delay(TimeSpan.FromSeconds(wait), stop); }
@@ -237,9 +239,10 @@ namespace WindowsIsland
                 {
                     await link.Send(DiscordRpc.OpHandshake, DiscordRpc.HandshakeJson(clientId), ct);
                     DiscordRpc.Message ready = await WaitFor(link, m => m.Evt == "READY" || m.IsError, 8000, ct); // Discord answers with its READY event
-                    if (ready == null || ready.IsError)
+                    if (ready == null) { Set(ct, State.WaitingForDiscord, "", false, false); return; } // Slow to start: tried again
+                    if (ready.IsError)
                     {
-                        Set(ct, State.Refused, ready == null ? "" : (ready.Text ?? ""), false, false);
+                        Set(ct, State.Refused, ready.Text ?? "", false, false);
                         return;
                     }
 
@@ -283,7 +286,13 @@ namespace WindowsIsland
 
         async Task<bool> Authenticate(Link link, string clientId, DiscordSecrets secrets, CancellationToken ct)
         {
-            if (!string.IsNullOrEmpty(secrets.AccessToken) && await TryToken(link, secrets.AccessToken, ct)) return true;
+            // No answer, from Discord or from the network, is not a "no": the loop tries again later, without asking the user again
+            if (!string.IsNullOrEmpty(secrets.AccessToken))
+            {
+                bool? accepted = await TryToken(link, secrets.AccessToken, ct);
+                if (accepted == true) return true;
+                if (accepted == null) return Later(ct);
+            }
 
             // The token may only have expired: renew it
             if (!string.IsNullOrEmpty(secrets.RefreshToken))
@@ -291,10 +300,17 @@ namespace WindowsIsland
                 try
                 {
                     int status = await Exchange(clientId, secrets, "refresh_token", "refresh_token", secrets.RefreshToken, ct);
-                    if (status == 200 && await TryToken(link, secrets.AccessToken, ct)) return true;
+                    if (status == 200)
+                    {
+                        bool? accepted = await TryToken(link, secrets.AccessToken, ct);
+                        if (accepted == true) return true;
+                        if (accepted == null) return Later(ct);
+                    }
                     if (status == 400) DiscordSecrets.SaveTokens(clientId, "", ""); // A refresh token Discord rejects is dropped, not tried again
+                    if (status == 429 || status >= 500) return Later(ct);
                 }
-                catch (HttpRequestException) { }
+                catch (HttpRequestException) { return Later(ct); }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return Later(ct); } // The request timed out
             }
 
             // Not authorized yet: Discord shows its own "approve" window
@@ -315,20 +331,26 @@ namespace WindowsIsland
             {
                 if (await Exchange(clientId, secrets, "authorization_code", "code", reply.Code, ct) != 200) { Set(ct, State.Refused, "", false, false); return false; }
             }
-            catch (HttpRequestException)
-            {
-                Set(ct, State.Failed, "", false, false);
-                return false;
-            }
-            if (await TryToken(link, secrets.AccessToken, ct)) return true;
+            catch (HttpRequestException) { return Later(ct); }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return Later(ct); }
+            bool? authorized = await TryToken(link, secrets.AccessToken, ct);
+            if (authorized == true) return true;
+            if (authorized == null) return Later(ct);
             Set(ct, State.Refused, "", false, false);
             return false;
         }
 
-        async Task<bool> TryToken(Link link, string token, CancellationToken ct)
+        bool Later(CancellationToken run)
+        {
+            Set(run, State.Failed, "", false, false);
+            return false;
+        }
+
+        // True when Discord accepts the token, false when it refuses it, null when it does not answer in time.
+        async Task<bool?> TryToken(Link link, string token, CancellationToken ct)
         {
             DiscordRpc.Message reply = await Ask(link, "AUTHENTICATE", w => w.WriteString("access_token", token), null, 8000, ct);
-            return reply != null && !reply.IsError;
+            return reply == null ? (bool?)null : !reply.IsError;
         }
 
         // Trades a code (or a refresh token) for tokens at Discord and keeps them, encrypted. Returns the HTTP status.

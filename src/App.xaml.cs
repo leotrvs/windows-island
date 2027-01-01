@@ -121,7 +121,10 @@ namespace WindowsIsland
                 else if (arg.Equals("--after-crash", StringComparison.OrdinalIgnoreCase)) afterCrash = true;
                 else if (arg.Equals("--install-now", StringComparison.OrdinalIgnoreCase)) installNow = true;
                 else if (arg.StartsWith("--lang=", StringComparison.OrdinalIgnoreCase))
-                    CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo(arg.Substring(7));
+                {
+                    try { CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo(arg.Substring(7)); }
+                    catch (CultureNotFoundException) { } // Not a language: Windows' own is kept
+                }
             }
             bool sample = preview != null || render != null || frames != null || clips != null;
 

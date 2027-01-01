@@ -383,8 +383,9 @@ namespace WindowsIsland
                 {
                     for (int k = 0; k < substeps; k++)
                     {
-                        bool moving, continuous;
-                        Advance(1.0 / (fps * substeps), out moving, out continuous);
+                        bool moving;
+                        int rate;
+                        Advance(1.0 / (fps * substeps), out moving, out rate);
                     }
                     Root.UpdateLayout();
                     SaveFrame(System.IO.Path.Combine(folder, "frame" + frame++.ToString("0000") + ".png"));
@@ -614,8 +615,9 @@ namespace WindowsIsland
                         step?.Invoke(count > 1 ? (double)i / (count - 1) : 1);
                         for (int k = 0; k < substeps; k++)
                         {
-                            bool moving, continuous;
-                            Advance(1.0 / (fps * substeps), out moving, out continuous);
+                            bool moving;
+                            int rate;
+                            Advance(1.0 / (fps * substeps), out moving, out rate);
                         }
                         if (clip.name.StartsWith("song-"))
                         {

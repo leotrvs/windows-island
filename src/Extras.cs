@@ -182,6 +182,7 @@ namespace WindowsIsland
         public Func<string, bool> IsIgnored = name => false; // Apps the user chose not to get a dot for
 
         readonly DispatcherTimer timer;
+        readonly Poller poller = new Poller(); // The registry and the audio devices are asked off the window's thread
 
         // Reads again now, after the list of ignored apps changed.
         public void Refresh()
@@ -205,6 +206,7 @@ namespace WindowsIsland
         public void Stop()
         {
             timer.Stop();
+            poller.Cancel();
             if (Microphone || Camera || Screen)
             {
                 Microphone = Camera = Screen = false;
@@ -215,6 +217,11 @@ namespace WindowsIsland
 
         void Poll()
         {
+            poller.Run(Read, found => Apply(found.mic, found.cam, found.screen));
+        }
+
+        static (List<string> mic, List<string> cam, List<string> screen) Read()
+        {
             List<string> micApps = UsersOf("microphone");
             foreach (string name in AudioCapture.Apps())
                 if (!micApps.Contains(name, StringComparer.OrdinalIgnoreCase)) micApps.Add(name);
@@ -224,7 +231,11 @@ namespace WindowsIsland
             foreach (string name in UsersOf("graphicsCaptureWithoutBorder"))
                 if (!screenApps.Contains(name, StringComparer.OrdinalIgnoreCase)) screenApps.Add(name);
             screenApps.RemoveAll(n => string.Equals(n, Installer.Name, StringComparison.OrdinalIgnoreCase));
+            return (micApps, camApps, screenApps);
+        }
 
+        void Apply(List<string> micApps, List<string> camApps, List<string> screenApps)
+        {
             // Every app seen is offered in Settings, where one can be ignored (a call app keeps the microphone busy for hours)
             foreach (string name in micApps.Concat(camApps).Concat(screenApps)) AppSeen?.Invoke(name);
             micApps.RemoveAll(n => IsIgnored(n));
@@ -288,7 +299,8 @@ namespace WindowsIsland
     // name people know it by, such as "Google Chrome" for chrome.exe.
     static class AppNames
     {
-        static readonly Dictionary<string, string> cache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        // Asked from the reading threads and from the local API's
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> cache = new System.Collections.Concurrent.ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         public static string FromPath(string path)
         {

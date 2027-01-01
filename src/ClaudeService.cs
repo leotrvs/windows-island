@@ -10,23 +10,6 @@ using System.Windows.Threading;
 
 namespace WindowsIsland
 {
-    sealed class UsageWindow
-    {
-        public int? Percent;
-        public DateTime? ResetsAt;
-
-        // Claude Code only reports again after its next response, so a passed window counts as reset.
-        public int EffectivePercent
-        {
-            get { return ResetsAt.HasValue && ResetsAt.Value <= DateTime.Now ? 0 : Percent ?? 0; }
-        }
-
-        public DateTime? EffectiveReset
-        {
-            get { return ResetsAt.HasValue && ResetsAt.Value <= DateTime.Now ? null : ResetsAt; }
-        }
-    }
-
     // Follows Claude Code without ever touching its login: the status of running sessions comes from the
     // small files Claude Code keeps per session, and the limits from Claude Code's own /usage command.
     // When Claude Usage Taskbar is installed and has fresher numbers, its file is used instead.
@@ -99,6 +82,7 @@ namespace WindowsIsland
         int probing;
 
         static readonly TimeSpan ProbeInterval = TimeSpan.FromMinutes(2);
+        static readonly TimeSpan ProbeIdleInterval = TimeSpan.FromMinutes(10);
         static readonly TimeSpan ProbeWhenLooking = TimeSpan.FromSeconds(45);
         static readonly TimeSpan ProbeFloor = TimeSpan.FromSeconds(20);
 
@@ -186,7 +170,11 @@ namespace WindowsIsland
                 List<SessionInfo> sessions = ReadSessions();
                 UsageSnapshot usage = ReadUsage();
                 dispatcher.BeginInvoke(new Action(() => Apply(sessions, usage)));
-                MaybeProbe(ProbeInterval, ProbeInterval);
+                HashSet<string> ids = new HashSet<string>();
+                foreach (SessionInfo session in sessions) ids.Add(session.Id);
+                ClaudeWaiting.Keep(ids);
+                TimeSpan every = sessions.Count > 0 ? ProbeInterval : ProbeIdleInterval; // With nothing open, the limits barely move
+                MaybeProbe(every, every);
             }
             catch (Exception ex)
             {
@@ -414,8 +402,14 @@ namespace WindowsIsland
 
                         JsonElement pid;
                         int processId;
-                        if (!root.TryGetProperty("pid", out pid) || !pid.TryGetInt32(out processId) || !IsRunning(processId))
-                            continue; // The files outlive their process.
+                        if (!root.TryGetProperty("pid", out pid) || !pid.TryGetInt32(out processId))
+                            continue;
+                        JsonElement since;
+                        long milliseconds;
+                        DateTime? statusSince = root.TryGetProperty("statusUpdatedAt", out since) && since.TryGetInt64(out milliseconds)
+                            ? DateTimeOffset.FromUnixTimeMilliseconds(milliseconds).LocalDateTime
+                            : (DateTime?)null;
+                        if (!IsRunning(processId, statusSince)) continue; // The files outlive their process.
 
                         SessionInfo session = new SessionInfo();
                         session.Id = Text(root, "sessionId") ?? file;
@@ -424,11 +418,7 @@ namespace WindowsIsland
                         session.Status = Text(root, "status") ?? "idle";
                         session.Name = Text(root, "name");
                         if (string.IsNullOrWhiteSpace(session.Name)) session.Name = "Claude Code";
-                        JsonElement since;
-                        long milliseconds;
-                        session.StatusSince = root.TryGetProperty("statusUpdatedAt", out since) && since.TryGetInt64(out milliseconds)
-                            ? DateTimeOffset.FromUnixTimeMilliseconds(milliseconds).LocalDateTime
-                            : DateTime.Now;
+                        session.StatusSince = statusSince ?? DateTime.Now;
                         // Claude Desktop keeps a session "busy" while it asks for a permission, so look at the transcript too
                         if (session.Status == "busy" && ClaudeWaiting.IsWaiting(session.Id, processId)) session.Status = "waiting";
                         // A chat that ended its turn with a question for you (the yellow dot in Claude Desktop) also waits
@@ -515,11 +505,17 @@ namespace WindowsIsland
             return root.TryGetProperty(name, out value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
         }
 
-        static bool IsRunning(int processId)
+        // Windows reuses process numbers: one that started after the session last wrote its status is another program.
+        static bool IsRunning(int processId, DateTime? statusSince)
         {
             try
             {
-                using (Process.GetProcessById(processId)) return true;
+                using (Process process = Process.GetProcessById(processId))
+                {
+                    if (!statusSince.HasValue) return true;
+                    try { return process.StartTime <= statusSince.Value.AddMinutes(1); }
+                    catch (Exception) { return true; } // Not allowed to ask: taken as the same process
+                }
             }
             catch (ArgumentException)
             {

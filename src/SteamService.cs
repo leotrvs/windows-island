@@ -11,18 +11,15 @@ namespace WindowsIsland
     // Follows Steam's downloads and updates by reading the small manifest files Steam keeps beside the games
     // (steamapps\appmanifest_*.acf in each library folder): the game's name and how many bytes are done. Nothing is sent
     // anywhere, nothing is written, and Steam itself is not touched. Each game being worked on is posted to the island
-    // as an activity with a progress bar.
+    // as an activity with a progress bar. The files are read off the window's thread.
     sealed class SteamService
     {
         public event Action<string, string, int, bool> Progress; // app id, game name, percent (-1 unknown), finished
 
         readonly DispatcherTimer timer;
-        readonly Dictionary<string, DateTime> seen = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase); // manifest path -> last write read
-        readonly Dictionary<string, string> active = new Dictionary<string, string>(); // app id -> name, while it works
-        readonly Dictionary<string, SteamManifest> last = new Dictionary<string, SteamManifest>();
-        readonly Dictionary<string, DateTime> lastWrites = new Dictionary<string, DateTime>(); // When each manifest was last written (UTC)
-        List<string> libraries = new List<string>();
-        DateTime librariesAt = DateTime.MinValue;
+        readonly Poller poller = new Poller();
+        readonly Dictionary<string, string> shown = new Dictionary<string, string>(); // app id -> name, on the island
+        SteamScan scan = new SteamScan(); // Only the reading thread touches its inside; Stop drops it for a new one
 
         public SteamService(Dispatcher dispatcher)
         {
@@ -33,7 +30,6 @@ namespace WindowsIsland
         public void Start()
         {
             if (timer.IsEnabled) return;
-            seen.Clear();
             Poll();
             timer.Start();
         }
@@ -41,10 +37,43 @@ namespace WindowsIsland
         public void Stop()
         {
             timer.Stop();
-            foreach (KeyValuePair<string, string> app in active.ToArray()) Progress?.Invoke(app.Key, app.Value, -1, true);
-            active.Clear();
-            last.Clear();
+            poller.Cancel();
+            scan = new SteamScan();
+            foreach (KeyValuePair<string, string> app in shown.ToArray()) Progress?.Invoke(app.Key, app.Value, -1, true);
+            shown.Clear();
         }
+
+        void Poll()
+        {
+            SteamScan current = scan;
+            poller.Run(current.Poll, steps =>
+            {
+                foreach (SteamStep step in steps)
+                {
+                    if (step.Finished) shown.Remove(step.AppId);
+                    else shown[step.AppId] = step.Name;
+                    Progress?.Invoke(step.AppId, step.Name, step.Percent, step.Finished);
+                }
+            });
+        }
+    }
+
+    sealed class SteamStep
+    {
+        public string AppId, Name;
+        public int Percent;
+        public bool Finished;
+    }
+
+    // One reading after another of the manifests and of Steam's log, and what it knows from the ones before.
+    sealed class SteamScan
+    {
+        readonly Dictionary<string, DateTime> seen = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase); // manifest path -> last write read
+        readonly Dictionary<string, string> active = new Dictionary<string, string>(); // app id -> name, while it works
+        readonly Dictionary<string, SteamManifest> last = new Dictionary<string, SteamManifest>();
+        readonly Dictionary<string, DateTime> lastWrites = new Dictionary<string, DateTime>(); // When each manifest was last written (UTC)
+        List<string> libraries = new List<string>();
+        DateTime librariesAt = DateTime.MinValue;
 
         static string SteamPath()
         {
@@ -218,8 +247,9 @@ namespace WindowsIsland
             return SteamManifest.Estimate(sample.Value, manifest.Total, sample.Rate, (now - sample.At).TotalSeconds);
         }
 
-        void Poll()
+        public List<SteamStep> Poll()
         {
+            List<SteamStep> steps = new List<SteamStep>();
             try
             {
                 FindLibraries();
@@ -252,7 +282,7 @@ namespace WindowsIsland
                     {
                         string name = string.IsNullOrEmpty(manifest.Name) ? "Steam" : manifest.Name;
                         active[manifest.AppId] = name;
-                        Progress?.Invoke(manifest.AppId, name, Percent(manifest), false);
+                        steps.Add(new SteamStep { AppId = manifest.AppId, Name = name, Percent = Percent(manifest) });
                     }
                     else
                     {
@@ -262,7 +292,7 @@ namespace WindowsIsland
                         samples.Remove(manifest.AppId);
                         anchors.Remove(manifest.AppId);
                         bool done = logStates.TryGetValue(manifest.AppId, out state) ? SteamManifest.StateIsDone(state) : (manifest.StateFlags & 6) == 4;
-                        Progress?.Invoke(manifest.AppId, name, done ? 100 : -1, true); // 100 and finished: done; -1 and finished: gone (paused or cancelled)
+                        steps.Add(new SteamStep { AppId = manifest.AppId, Name = name, Percent = done ? 100 : -1, Finished = true }); // 100 and finished: done; -1 and finished: gone (paused or cancelled)
                     }
                 }
             }
@@ -270,6 +300,7 @@ namespace WindowsIsland
             {
                 // Steam is not installed, or a file was being written: tried again on the next tick
             }
+            return steps;
         }
     }
 }

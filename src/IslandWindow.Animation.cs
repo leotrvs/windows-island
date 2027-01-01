@@ -4,14 +4,22 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using System.Windows.Threading;
 
 namespace WindowsIsland
 {
     // The animation loop: every spring, each frame, the cascade of the panels and the live parts.
     public partial class IslandWindow
     {
+        // What moves on its own does not all need every frame of the screen. While no spring moves, slow things (a pulse, a
+        // blinking cursor, a timer's ring) are redrawn by a timer at the rate they need instead.
+        const int FullRate = 60;
+        DispatcherTimer slowLoop;
+        readonly System.Diagnostics.Stopwatch slowClock = new System.Diagnostics.Stopwatch();
+
         void StartLoop()
         {
+            slowLoop?.Stop();
             if (rendering) return;
             rendering = true;
             lastFrame = TimeSpan.Zero;
@@ -20,9 +28,38 @@ namespace WindowsIsland
 
         void StopLoop()
         {
+            slowLoop?.Stop();
             if (!rendering) return;
             rendering = false;
             CompositionTarget.Rendering -= OnRendering;
+        }
+
+        void SlowDown(int rate)
+        {
+            if (slowLoop == null)
+            {
+                slowLoop = new DispatcherTimer(DispatcherPriority.Render, Dispatcher);
+                slowLoop.Stop();
+                slowLoop.Tick += OnSlowTick;
+            }
+            TimeSpan interval = TimeSpan.FromMilliseconds(1000.0 / rate);
+            if (slowLoop.Interval != interval) slowLoop.Interval = interval;
+            if (slowLoop.IsEnabled) return;
+            StopLoop();
+            slowClock.Restart();
+            slowLoop.Start();
+        }
+
+        void OnSlowTick(object sender, EventArgs e)
+        {
+            double dt = Math.Min(slowClock.Elapsed.TotalSeconds, 0.5);
+            slowClock.Restart();
+            bool moving;
+            int rate;
+            Advance(dt, out moving, out rate);
+            if (moving || rate >= FullRate) StartLoop();
+            else if (rate == 0) StopLoop();
+            else SlowDown(rate);
         }
 
         void OnRendering(object sender, EventArgs e)
@@ -33,31 +70,36 @@ namespace WindowsIsland
             lastFrame = time;
             dt = Math.Min(dt, 1 / 24.0);
 
-            bool moving, continuous;
-            Advance(dt, out moving, out continuous);
-            if (!moving && !continuous) StopLoop();
+            bool moving;
+            int rate;
+            Advance(dt, out moving, out rate);
+            if (moving) return;
+            if (rate == 0) StopLoop();
+            else if (rate < FullRate) SlowDown(rate);
         }
 
         // One step of the animation: every spring, the frame, and the live parts.
-        void Advance(double dt, out bool moving, out bool continuous)
+        // rate: how many times a second the live parts need redrawing (0 when none of them moves).
+        void Advance(double dt, out bool moving, out int rate)
         {
             clock += dt;
+            double step = Math.Min(dt, 1 / 24.0); // A spring set moving between two slow ticks must not jump
             moving = false;
-            moving |= width.Step(dt);
-            moving |= height.Step(dt);
-            moving |= shown.Step(dt);
-            moving |= stateScale.Step(dt);
-            moving |= bubbleShift.Step(dt);
-            moving |= bubbleScale.Step(dt);
-            moving |= bubbleOpacity.Step(dt);
-            moving |= privacyOpacity.Step(dt);
-            moving |= thinGaugesOpacity.Step(dt);
-            moving |= sessionArc.Step(dt);
-            moving |= weeklyArc.Step(dt);
-            foreach (Spring spring in presence.Values) moving |= spring.Step(dt);
+            moving |= width.Step(step);
+            moving |= height.Step(step);
+            moving |= shown.Step(step);
+            moving |= stateScale.Step(step);
+            moving |= bubbleShift.Step(step);
+            moving |= bubbleScale.Step(step);
+            moving |= bubbleOpacity.Step(step);
+            moving |= privacyOpacity.Step(step);
+            moving |= thinGaugesOpacity.Step(step);
+            moving |= sessionArc.Step(step);
+            moving |= weeklyArc.Step(step);
+            foreach (Spring spring in presence.Values) moving |= spring.Step(step);
 
             ApplyFrame();
-            continuous = AnimateLive(dt);
+            rate = AnimateLive(dt);
         }
 
         // How far the shape is on its way to the new size (0 to 1), and, from that, how much of the incoming content shows:
@@ -248,56 +290,61 @@ namespace WindowsIsland
             }
         }
 
-        // Equalizer, progress, the working spark and the timer. Returns true while any of them must keep moving.
-        bool AnimateLive(double dt)
+        // Equalizer, progress, the working spark and the timer. Returns the rate the fastest of them needs, 0 when all rest.
+        int AnimateLive(double dt)
         {
-            bool keepGoing = cascadeRunning;
+            int rate = cascadeRunning ? FullRate : 0;
             cascadeRunning = false;
+            void Need(bool moves, int fps = FullRate) { if (moves) rate = Math.Max(rate, fps); }
 
-            if (presence[MinimalPanel].Value > 0.01) keepGoing |= AnimateMinimal() || RecordingOn;
+            if (presence[MinimalPanel].Value > 0.01)
+            {
+                Need(true, AnimateMinimal()); // 0 when the line is still
+                Need(RecordingOn, 10);
+            }
 
             bool musicVisible = presence[MusicCompact].Value > 0.01 || presence[MusicExpanded].Value > 0.01;
-            if (musicVisible) keepGoing |= AnimateEqualizer(dt);
+            if (musicVisible) Need(AnimateEqualizer(dt));
             if (presence[MusicExpanded].Value > 0.01)
             {
                 UpdateProgress();
-                keepGoing |= media.IsPlaying;
+                Need(media.IsPlaying);
             }
 
             if (presence[SystemExpanded].Value > 0.01)
             {
                 UpdateSystemPage();
-                keepGoing = true;
+                Need(true);
             }
 
             if (presence[QuickExpanded].Value > 0.01)
             {
                 UpdateQuick(false);
-                keepGoing = true;
+                Need(true);
             }
 
             if (presence[ClipboardExpanded].Value > 0.01)
             {
                 UpdateClipboard(false);
-                keepGoing = true;
+                Need(true);
             }
 
             if (presence[FavoritesExpanded].Value > 0.01)
             {
                 UpdateFavorites(false);
-                keepGoing = true;
+                Need(true);
             }
 
             if (presence[ReminderExpanded].Value > 0.01)
             {
                 UpdateReminders(false);
-                keepGoing = true;
+                Need(true);
             }
 
             if ((presence[TimerCompact].Value > 0.01 || presence[TimerExpanded].Value > 0.01) && timer.Running)
             {
                 UpdateTimerLive();
-                keepGoing |= !timer.Paused;
+                Need(!timer.Paused, presence[TimerExpanded].Value > 0.01 ? 30 : 10);
             }
 
             // Codex: the prompt's cursor blinks softly and the timer counts while it works.
@@ -308,7 +355,7 @@ namespace WindowsIsland
                 double blink = 0.55 + 0.45 * (0.5 + 0.5 * Math.Cos(clock * 3.2));
                 CodexCompactGlyph.Opacity = ExpandedCodexGlyph.Opacity = BubbleCodex.Opacity = blink;
                 UpdateCodexLive();
-                keepGoing = true;
+                Need(true, 15);
             }
             else
             {
@@ -329,13 +376,13 @@ namespace WindowsIsland
                 if (bubble == Activity.Claude) BubbleSpark.Advance(dt);
                 CompactSpark.Opacity = ExpandedSpark.Opacity = BubbleSpark.Opacity = sparkOpacity;
                 UpdateClaudeLive();
-                keepGoing = true;
+                Need(true, 30);
             }
             else
             {
                 CompactSpark.Opacity = ExpandedSpark.Opacity = BubbleSpark.Opacity = 1;
             }
-            return keepGoing;
+            return rate;
         }
     }
 }

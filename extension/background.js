@@ -78,6 +78,18 @@ async function postActivity(item, state) {
   } catch (e) { /* the island is not running or the API is off */ }
 }
 
+async function endActivity(item) {
+  const { port, token } = await settings();
+  if (!token) return;
+  try {
+    await fetch("http://127.0.0.1:" + port + "/v1/activity/end", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ id: "dl-" + item.id }),
+    });
+  } catch (e) { /* the island is not running or the API is off */ }
+}
+
 async function pollDownloads() {
   const items = await chrome.downloads.search({ state: "in_progress" });
   for (const item of items) {
@@ -89,7 +101,8 @@ async function pollDownloads() {
     if (running.has(id)) continue;
     watching.delete(id);
     const [item] = await chrome.downloads.search({ id });
-    if (item) await postActivity(item, item.state === "complete" ? "done" : "error");
+    if (item && item.error === "USER_CANCELED") await endActivity(item); // Cancelled by the person: nothing failed
+    else if (item) await postActivity(item, item.state === "complete" ? "done" : "error");
   }
   if (watching.size === 0 && downloadTimer) { clearInterval(downloadTimer); downloadTimer = null; }
 }
