@@ -258,6 +258,7 @@ namespace WindowsIsland
                 else if (name == "Quick") Toggle("\uE713", Strings.PageQuickLabel, hint, () => settings.PageQuick, v => settings.PageQuick = v, grip);
                 else if (name == "Reminders") Toggle("", Strings.PageRemindersLabel, Strings.HintReminders, () => settings.ShowReminders, v => settings.ShowReminders = v, grip);
                 else if (name == "Clipboard") Toggle("\uE77F", Strings.PageClipboardLabel, Strings.HintClipboardHistory, () => settings.ClipboardHistory, v => { settings.ClipboardHistory = v; Dispatcher.BeginInvoke(new Action(Rebuild), DispatcherPriority.Background); }, grip); // The same switch as the quick clipboard itself
+                else if (name == "Favorites") Toggle("\uE734", Strings.PageFavoritesLabel, Strings.HintFavorites, () => settings.ShowFavorites, v => { settings.ShowFavorites = v; Dispatcher.BeginInvoke(new Action(Rebuild), DispatcherPriority.Background); }, grip); // The shortcut rows below depend on it
                 else Toggle("\uE916", Strings.PageTimerLabel, hint, () => settings.PageTimer, v => settings.PageTimer = v, grip);
                 pageRows.Add(pageCard.Children[pageCard.Children.Count - 1]);
             }
@@ -271,15 +272,28 @@ namespace WindowsIsland
                     ActionRow("\uE74D", Strings.FavoritesRemove + " " + item.Key, () => { settings.Favorites.Remove(entry); Apply(); Dispatcher.BeginInvoke(new Action(Rebuild), DispatcherPriority.Background); }, true);
                 }
                 if (settings.Favorites.Count < 8)
+                {
                     ActionRow("\uE710", Strings.FavoritesAdd, () =>
                     {
                         Microsoft.Win32.OpenFileDialog dialog = new Microsoft.Win32.OpenFileDialog { CheckFileExists = true, DereferenceLinks = false };
-                        if (dialog.ShowDialog(this) != true) return;
-                        string name = System.IO.Path.GetFileNameWithoutExtension(dialog.FileName).Replace("|", " ");
-                        settings.Favorites.Add(name + "|" + dialog.FileName); Apply();
-                        Dispatcher.BeginInvoke(new Action(Rebuild), DispatcherPriority.Background);
+                        if (dialog.ShowDialog(this) == true) AddFavorite(System.IO.Path.GetFileNameWithoutExtension(dialog.FileName), dialog.FileName);
                     });
+                    ActionRow("\uE8B7", Strings.FavoritesAddFolder, () =>
+                    {
+                        Microsoft.Win32.OpenFolderDialog dialog = new Microsoft.Win32.OpenFolderDialog();
+                        if (dialog.ShowDialog(this) != true) return;
+                        string folder = dialog.FolderName;
+                        string name = System.IO.Path.GetFileName(folder.TrimEnd('\\', '/'));
+                        AddFavorite(name.Length > 0 ? name : folder, folder); // A drive has no name of its own
+                    });
+                }
             }
+        }
+
+        void AddFavorite(string name, string path)
+        {
+            settings.Favorites.Add(name.Replace("|", " ") + "|" + path); Apply();
+            Dispatcher.BeginInvoke(new Action(Rebuild), DispatcherPriority.Background);
         }
 
         // How the island looks: the theme, where it sits, the thin line when it is collapsed, the system monitor and the sizes.
@@ -386,6 +400,7 @@ namespace WindowsIsland
                 back.Start();
             };
             Row("\uE897", null, null, null, null, report);
+            Searchable(Strings.DiagReport);
             ActionRow("\uE81C", Strings.MenuChangelog, () =>
             {
                 try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(WhatsNew.ChangelogUrl(settings.Language)) { UseShellExecute = true })?.Dispose(); }

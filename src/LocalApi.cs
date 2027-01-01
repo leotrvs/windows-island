@@ -66,6 +66,7 @@ namespace WindowsIsland
         const int MaxHeaderCount = 32;
         const int MaxBodyBytes = 8 * 1024;
         const int MaxHintBodyBytes = 48 * 1024; // A favicon of up to 32 KB is about 43 KB as base64
+        const int MaxPermissionBodyBytes = 16 * 1024; // A summary of 1,800 characters escaped as \uXXXX is about 11 KB
         const int MaxFaviconBytes = 32 * 1024;
         const int MaxFaviconPixels = 128;
         const int TitleLength = 60, TextLength = 120, AppLength = 24, HostLength = 100;
@@ -121,6 +122,7 @@ namespace WindowsIsland
         {
             public ApiActivity Activity;
             public DateTime Expires;
+            public bool FromApi; // Sent over HTTP, not posted by the island itself
         }
 
         public LocalApi(Dispatcher dispatcher)
@@ -263,15 +265,16 @@ namespace WindowsIsland
                 listener = null;
                 stopping = null;
             }
-            EndAll();
+            EndFromApi();
         }
 
-        void EndAll()
+        // The island's own activities (Steam, OBS, football, Cloudflare...) stay: their services end them
+        void EndFromApi()
         {
-            if (activities.Count == 0) return;
-            List<Entry> ended = new List<Entry>(activities);
-            activities.Clear();
-            sweep.Stop();
+            List<Entry> ended = activities.FindAll(a => a.FromApi);
+            if (ended.Count == 0) return;
+            activities.RemoveAll(a => a.FromApi);
+            if (activities.Count == 0) sweep.Stop();
             foreach (Entry entry in ended) ActivityEnded?.Invoke(entry.Activity.Id);
         }
 
@@ -444,7 +447,7 @@ namespace WindowsIsland
             int length;
             if (lengthText.Length == 0 || lengthText.Length > 7 || !lengthText.All(c => c >= '0' && c <= '9') || !int.TryParse(lengthText, NumberStyles.None, CultureInfo.InvariantCulture, out length))
                 return Reply.Error(400, "bad_request");
-            int limit = route == "/v1/media-hint" ? MaxHintBodyBytes : MaxBodyBytes;
+            int limit = route == "/v1/media-hint" ? MaxHintBodyBytes : route == "/v1/permission" ? MaxPermissionBodyBytes : MaxBodyBytes;
             if (length > limit) return Reply.Error(413, "too_large");
 
             int already = filled - (headerEnd + 4);
@@ -497,11 +500,14 @@ namespace WindowsIsland
             bool bad = false;
             string session = Text(fields, "session", 64, ref bad);
             string tool = Text(fields, "tool", 100, ref bad);
-            string summary = Text(fields, "summary", 300, ref bad);
+            string rawSummary = Raw(fields, "summary", ref bad);
+            string summary = Clean(rawSummary, PermissionSummary.MaxLength);
             string project = Text(fields, "project", 60, ref bad);
             bool partial = false;
             JsonElement partialValue;
             if (fields.TryGetValue("partial", out partialValue)) partial = partialValue.ValueKind == JsonValueKind.True;
+            // Anything that may have been cut here is marked, so Allow is never offered on part of a command
+            if (rawSummary != null && rawSummary.Length > PermissionSummary.MaxLength) partial = true;
             double? wait = Number(fields, "wait", ref bad);
             if (bad || string.IsNullOrEmpty(tool)) return Reply.Error(400, "invalid_field");
             int seconds = (int)Math.Clamp(wait ?? 60, 5, 110);
@@ -715,6 +721,7 @@ namespace WindowsIsland
                     activities.Add(entry);
                 }
                 entry.Activity = activity;
+                entry.FromApi = true;
                 entry.Expires = DateTime.UtcNow + (finalState == "running" ? ActivityTtl : FinishedLinger);
                 if (!sweep.IsEnabled) sweep.Start();
                 ActivityUpdated?.Invoke(activity);
@@ -733,6 +740,7 @@ namespace WindowsIsland
                 activities.Add(entry);
             }
             entry.Activity = activity;
+            entry.FromApi = false;
             entry.Expires = DateTime.UtcNow + (activity.State == "running" ? ActivityTtl : FinishedLinger);
             if (!sweep.IsEnabled) sweep.Start();
             ActivityUpdated?.Invoke(activity);

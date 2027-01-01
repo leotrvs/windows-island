@@ -56,5 +56,17 @@ namespace WindowsIsland.Tests
             Assert.False(IslandRules.Presenting(true, false));
             Assert.False(IslandRules.Presenting(false, true));
         }
-    }
+    
+        [Fact]
+        public void AQueueKeepsWhatIsNotDropped()
+        {
+            var queue = new System.Collections.Generic.Queue<string>(new[] { "status", "reminder", "mail" });
+            IslandRules.PutFirst(queue, "new status", "shown", x => x == "status");
+            Assert.Equal(new[] { "new status", "shown", "reminder", "mail" }, queue.ToArray());
+            IslandRules.DropFirst(queue, x => x != "new status" && x != "reminder");
+            Assert.Equal(new[] { "new status", "reminder", "mail" }, queue.ToArray());
+            IslandRules.Drop(queue, x => x.EndsWith("status"));
+            Assert.Equal(new[] { "reminder", "mail" }, queue.ToArray());
+        }
+}
 }

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -16,10 +15,6 @@ namespace WindowsIsland
     {
         const int MaxInput = 256 * 1024;
         const int ConnectTimeoutMs = 1500;
-        // Only the technical fields are shown as the summary: a description is text the model wrote for itself
-        static readonly string[] SummaryKeys = { "command", "file_path", "path", "url", "query", "sql", "notebook_path", "pattern" };
-        const int ShownLength = 1800; // A long command is shown whole (it scrolls in the island) up to here
-
         public static int Run()
         {
             try
@@ -92,66 +87,10 @@ namespace WindowsIsland
                     try { project = Path.GetFileName(value.GetString().TrimEnd('\\', '/')); } catch (Exception) { }
                 }
                 JsonElement args;
-                bool technical = true;
-                string text = "";
-                if (root.TryGetProperty("tool_input", out args))
-                {
-                    if (tool == "AskUserQuestion") { text = SummarizeQuestions(args); technical = false; }
-                    else text = Summarize(args, out technical);
-                }
-                // One line and short enough to read whole: line breaks are shown, runs of spaces are folded before anything is cut
-                text = System.Text.RegularExpressions.Regex.Replace(text.Replace("\r\n", "\n").Replace('\r', '\n').Replace("\n", " \u23CE "), @"[ \t]{2,}", " ").Trim();
-                partial = !technical; // A long command is still allowed: it is shown whole and scrolls
-                summary = text.Length > ShownLength ? text.Substring(0, ShownLength - 1) + "\u2026" : text;
+                partial = false;
+                summary = root.TryGetProperty("tool_input", out args) ? PermissionSummary.Build(tool, args, out partial) : "";
                 return true;
             }
-        }
-
-        // A question Claude asks: the questions and their options, as plain words (the answer is given in Claude)
-        static string SummarizeQuestions(JsonElement args)
-        {
-            try
-            {
-                JsonElement questions;
-                if (args.ValueKind != JsonValueKind.Object || !args.TryGetProperty("questions", out questions) || questions.ValueKind != JsonValueKind.Array) return args.GetRawText();
-                List<string> parts = new List<string>();
-                foreach (JsonElement q in questions.EnumerateArray())
-                {
-                    JsonElement text, options;
-                    string line = q.TryGetProperty("question", out text) && text.ValueKind == JsonValueKind.String ? text.GetString() : "";
-                    if (q.TryGetProperty("options", out options) && options.ValueKind == JsonValueKind.Array)
-                    {
-                        List<string> labels = new List<string>();
-                        foreach (JsonElement option in options.EnumerateArray())
-                        {
-                            JsonElement label;
-                            if (option.TryGetProperty("label", out label) && label.ValueKind == JsonValueKind.String) labels.Add(label.GetString());
-                        }
-                        if (labels.Count > 0) line += " (" + string.Join(" / ", labels) + ")";
-                    }
-                    if (line.Length > 0) parts.Add(line);
-                }
-                return parts.Count > 0 ? string.Join(" · ", parts) : args.GetRawText();
-            }
-            catch (Exception)
-            {
-                return args.GetRawText();
-            }
-        }
-
-        // What the user needs to see to decide: the command, the file, the address or the query.
-        static string Summarize(JsonElement args, out bool technical)
-        {
-            technical = true;
-            if (args.ValueKind != JsonValueKind.Object) return args.ValueKind == JsonValueKind.String ? args.GetString() : args.GetRawText();
-            foreach (string key in SummaryKeys)
-            {
-                JsonElement value;
-                if (args.TryGetProperty(key, out value) && value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(value.GetString()))
-                    return value.GetString();
-            }
-            technical = false; // The arguments as they are, which may not be the whole story: look in Claude
-            return args.GetRawText();
         }
 
         static long LengthOf(string path)

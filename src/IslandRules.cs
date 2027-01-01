@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace WindowsIsland
 {
@@ -37,6 +38,30 @@ namespace WindowsIsland
                 if (distance < bestDistance) { bestDistance = distance; best = i; }
             }
             return best;
+        }
+
+        // Puts an item at the head of a queue, then "second" when given; the ones "drop" picks are left out.
+        public static void PutFirst<T>(Queue<T> queue, T item, T second, Predicate<T> drop) where T : class
+        {
+            T[] rest = queue.ToArray();
+            queue.Clear();
+            queue.Enqueue(item);
+            if (second != null) queue.Enqueue(second);
+            foreach (T other in rest) if (!drop(other)) queue.Enqueue(other);
+        }
+
+        public static void Drop<T>(Queue<T> queue, Predicate<T> drop)
+        {
+            T[] rest = queue.ToArray();
+            queue.Clear();
+            foreach (T other in rest) if (!drop(other)) queue.Enqueue(other);
+        }
+
+        // Only the oldest one "drop" picks goes
+        public static void DropFirst<T>(Queue<T> queue, Predicate<T> drop)
+        {
+            bool done = false;
+            Drop(queue, other => !done && (done = drop(other)));
         }
 
         // The presentation mode only counts while the screen is being shared or recorded.

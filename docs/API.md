@@ -4,7 +4,7 @@ Scripts and apps on your PC can show their own live activities and alerts in the
 
 - Address: `http://127.0.0.1:47613` (loopback only, never the network). The port is `ApiPort` in `settings.json` (1024-65535).
 - Every request needs `Authorization: Bearer <token>`.
-- Requests with a body need `Content-Type: application/json` (optionally `; charset=utf-8`) and a `Content-Length`. The body is UTF-8 JSON, at most 8 KB (48 KB for `/v1/media-hint`).
+- Requests with a body need `Content-Type: application/json` (optionally `; charset=utf-8`) and a `Content-Length`. The body is UTF-8 JSON, at most 8 KB (48 KB for `/v1/media-hint`, 16 KB for `/v1/permission`).
 - One request per connection. Answers are JSON: `{"ok":true}` or `{"ok":false,"error":"<code>"}`.
 
 ## The token
@@ -72,7 +72,8 @@ Used by the island's own hook for Claude Code (see **Answer permissions on the i
 | Field | Type | Notes |
 | --- | --- | --- |
 | `tool` | string, required | The tool's name, up to 100 characters |
-| `summary` | string | What it wants to do (the command, the file, the query), up to 300 characters |
+| `summary` | string | What it wants to do (the command, the file, the query), up to 1,800 characters. A longer one is cut and counts as `partial` |
+| `partial` | boolean | The summary is not the whole request: Allow is not offered |
 | `session` | string | Up to 64 characters |
 | `wait` | number | 5-110 seconds to wait, default 60 |
 

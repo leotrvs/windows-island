@@ -19,6 +19,8 @@
     <Compile Include="..\src\ClaudeWaiting.cs" Link="App\ClaudeWaiting.cs" />
     <Compile Include="..\src\CodexLog.cs" Link="App\CodexLog.cs" />
     <Compile Include="..\src\UsageText.cs" Link="App\UsageText.cs" />
+    <Compile Include="..\src\PermissionSummary.cs" Link="App\PermissionSummary.cs" />
+    <Compile Include="..\src\SafeFile.cs" Link="App\SafeFile.cs" />
     <Compile Include="..\src\ClaudeHook.cs" Link="App\ClaudeHook.cs" />
     <Compile Include="..\src\LimitMath.cs" Link="App\LimitMath.cs" />
     <Compile Include="..\src\DayStats.cs" Link="App\DayStats.cs" />

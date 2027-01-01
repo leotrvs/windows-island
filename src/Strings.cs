@@ -759,6 +759,7 @@ namespace WindowsIsland
         public static string PageFavoritesLabel => T("Favorites page", "Página de favoritos", "Página de favoritos", "Страница избранного");
         public static string FavoritesEmpty => T("Add apps and folders in Settings", "Adicione apps e pastas nos Ajustes", "Añade apps y carpetas en los Ajustes", "Добавьте приложения и папки в настройках");
         public static string FavoritesAdd => T("Add a favorite…", "Adicionar um favorito…", "Añadir un favorito…", "Добавить в избранное…");
+        public static string FavoritesAddFolder => T("Add a folder…", "Adicionar uma pasta…", "Añadir una carpeta…", "Добавить папку…");
         public static string FavoritesRemove => T("Remove", "Remover", "Quitar", "Убрать");
         public static string HintFavorites => T("Shortcuts to apps, files and folders, one click away (up to 8)", "Atalhos para apps, arquivos e pastas, a um clique (até 8)", "Atajos a apps, archivos y carpetas, a un clic (hasta 8)", "Ярлыки приложений, файлов и папок в один клик (до 8)");
         public static string PageRemindersLabel => T("Reminders page", "Página de lembretes", "Página de recordatorios", "Страница напоминаний");

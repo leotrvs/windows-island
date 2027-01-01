@@ -37,6 +37,7 @@ namespace WindowsIsland
             public bool Pop;           // The glyph pops in (done)
             public Action OnTap;       // Run when the banner is clicked (it still just closes otherwise)
             public bool Urgent;        // A timer that ended: it shows over a fullscreen window, past quiet mode, and goes first
+            public bool Status;        // A question or update status: the next one takes its place
         }
 
         readonly Queue<BannerItem> banners = new Queue<BannerItem>();
@@ -56,6 +57,8 @@ namespace WindowsIsland
             });
         }
 
+        readonly List<DispatcherTimer> notificationWaits = new List<DispatcherTimer>(); // Stopped if the island closes first
+
         DateTime lastClaudeBanner = DateTime.MinValue; // When the island last announced Claude by itself
 
         internal void ShowNotification(IslandNotification notification)
@@ -67,9 +70,11 @@ namespace WindowsIsland
             {
                 DateTime arrived = DateTime.Now;
                 DispatcherTimer wait = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+                notificationWaits.Add(wait);
                 wait.Tick += (s, e) =>
                 {
                     wait.Stop();
+                    notificationWaits.Remove(wait);
                     if (lastClaudeBanner < arrived.AddSeconds(-8))
                     {
                         EnqueueNotification(notification);
@@ -221,18 +226,15 @@ namespace WindowsIsland
         // A banner that waits for a tap: yes runs the action, anything else lets it go.
         internal void ShowQuestion(string title, string body, Action yes)
         {
-            BannerItem item = new BannerItem { App = Installer.Name, Title = title, Subtitle = body, Seconds = 30, Glyph = "\uE896", GlyphBrush = Green, OnClick = yes };
-            // It replaces the "looking for updates" banner (which stays up to 30 seconds) instead of waiting behind it
-            banners.Clear();
-            bannerUntil = DateTime.MinValue;
-            Enqueue(item, true);
+            BannerItem item = new BannerItem { App = Installer.Name, Title = title, Subtitle = body, Seconds = 30, Glyph = "\uE896", GlyphBrush = Green, OnClick = yes, Status = true };
+            ShowInPlace(item);
         }
 
         // The update status on the island, one at a time: each replaces the one before instead of queueing behind it.
         // kind: checking, downloading (a turning arrow), found (a green arrow down), uptodate (a green check that pops), failed (an amber warning)
         internal void ShowStatus(string kind, string text, string body = null, double seconds = 0)
         {
-            BannerItem item = new BannerItem { App = Installer.Name, Title = text, Subtitle = body, Seconds = seconds > 0 ? seconds : kind == "checking" ? 30 : kind == "downloading" ? 60 : Math.Max(3, settings.AlertSeconds) };
+            BannerItem item = new BannerItem { App = Installer.Name, Title = text, Subtitle = body, Seconds = seconds > 0 ? seconds : kind == "checking" ? 30 : kind == "downloading" ? 60 : Math.Max(3, settings.AlertSeconds), Status = true };
             switch (kind)
             {
                 case "checking": item.Glyph = "\uE895"; item.GlyphBrush = White; item.Spin = true; break;
@@ -241,9 +243,30 @@ namespace WindowsIsland
                 case "uptodate": item.Glyph = "\uE73E"; item.GlyphBrush = Green; item.Pop = true; break;
                 default: item.Glyph = "\uE7BA"; item.GlyphBrush = Amber; break;
             }
-            banners.Clear();
+            ShowInPlace(item);
+        }
+
+        // A question or status shows at once, in place of the one before ("looking for updates" stays up to 30 seconds).
+        // Every other alert keeps waiting, and one cut short on screen comes back after it.
+        void ShowInPlace(BannerItem item)
+        {
+            if (Presenting || (fullscreen && settings.HideInFullscreen)) return;
+            BannerItem cut = DateTime.Now < bannerUntil && currentBanner != null && !currentBanner.Status ? currentBanner : null;
+            bool urgent = cut != null && cut.Urgent; // A timer or reminder on screen finishes first
+            IslandRules.PutFirst(banners, item, urgent ? null : cut, other => other.Status);
+            if (urgent) return;
             bannerUntil = DateTime.MinValue;
-            Enqueue(item, true);
+            NextBanner();
+        }
+
+        // The status moved to another monitor: this island lets its own go
+        internal void DismissStatus()
+        {
+            IslandRules.Drop(banners, other => other.Status);
+            if (currentBanner == null || !currentBanner.Status || DateTime.Now >= bannerUntil) return;
+            bannerUntil = DateTime.MinValue;
+            NextBanner();
+            Recompute();
         }
 
         internal void ShowSystemBanner(string title, string body, string kind = null, bool urgent = false)
@@ -300,7 +323,8 @@ namespace WindowsIsland
                 NextBanner();
                 return;
             }
-            if (banners.Count >= 5) banners.Dequeue(); // A burst of notifications never piles up for minutes
+            // A burst of notifications never piles up for minutes: the oldest goes, but never a timer or a reminder
+            if (banners.Count >= 5) IslandRules.DropFirst(banners, other => !other.Urgent && !other.Status);
             banners.Enqueue(item);
             if (DateTime.Now >= bannerUntil) NextBanner();
         }

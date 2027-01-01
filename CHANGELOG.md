@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Permission prompts:** Allow is no longer offered when the command or an argument was cut, and every argument of a request is shown (for example the content of a file being written)
+- **Reminders:** understands "da tarde", "da noite", "in the afternoon", "por la mañana", "вечера" and the like, "1h30" and "an hour and a half", noon and midnight, and "in 2 days"
+- **Favorites:** its own row in the list of pages (it showed as a second Timer), and folders can be added
+- **Only on the active monitor:** goals, Cloudflare builds, Do not disturb and update messages follow the mouse too
+- **Alerts:** a question or update status no longer clears the alerts that were waiting, and a burst never drops a timer or reminder
+- **Fixes:** settings are saved without risk of a half-written file; with the local API off, changing a setting no longer ends the Steam, OBS, football and Cloudflare activities; a closed island stops all its timers; the settings search finds buttons such as Uninstall
+
 ## 4.12.4
 
 - **Cloudflare card layout:** the build card now shows the branch, then the status and time, then the whole commit message below (wrapped up to three lines) instead of one cut-off line
