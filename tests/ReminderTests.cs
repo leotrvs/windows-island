@@ -152,6 +152,44 @@ namespace WindowsIsland.Tests
             Assert.Equal("15h", r.Text);
         }
 
+        // Now is Tuesday 2026-11-10, 10:00
+        [Theory]
+        [InlineData("dentista às 3 da tarde", "dentista", 10, 15, 0)]
+        [InlineData("ligar às 8 da noite", "ligar", 10, 20, 0)]
+        [InlineData("meeting at 3 in the afternoon", "meeting", 10, 15, 0)]
+        [InlineData("em 1h30 reunião", "reunião", 10, 11, 30)]
+        [InlineData("daqui a 1 hora e meia forno", "forno", 10, 11, 30)]
+        [InlineData("forno daqui a 1 hora e 15 minutos", "forno", 10, 11, 15)]
+        [InlineData("call John in an hour and a half", "call John", 10, 11, 30)]
+        [InlineData("llamar a Juan en 1 hora y media", "llamar a Juan", 10, 11, 30)]
+        [InlineData("позвонить через полтора часа", "позвонить", 10, 11, 30)]
+        [InlineData("llamar a Ana el viernes por la mañana", "llamar a Ana", 13, 9, 0)]
+        [InlineData("el viernes por la mañana a las 9 dentista", "dentista", 13, 9, 0)]
+        [InlineData("comprar 2h de estacionamento amanhã 15h", "comprar 2h de estacionamento", 11, 15, 0)]
+        [InlineData("reunião 8 da noite", "reunião", 10, 20, 0)]
+        [InlineData("almoço ao meio-dia", "almoço", 10, 12, 0)]
+        [InlineData("lunch at noon", "lunch", 10, 12, 0)]
+        [InlineData("backup à meia-noite", "backup", 11, 0, 0)]
+        [InlineData("pagar boleto em 2 dias", "pagar boleto", 12, 9, 0)]
+        [InlineData("pagar boleto em 2 dias às 15", "pagar boleto", 12, 15, 0)]
+        [InlineData("позвонить через 2 дня", "позвонить", 12, 9, 0)]
+        [InlineData("amanhã de manhã academia", "academia", 11, 9, 0)]
+        [InlineData("sexta à noite cinema", "cinema", 13, 20, 0)]
+        [InlineData("cinema hoje à noite", "cinema", 10, 20, 0)]
+        [InlineData("amanhã à tarde às 3 dentista", "dentista", 11, 15, 0)]
+        [InlineData("à tarde às 3 dentista", "dentista", 10, 15, 0)]
+        [InlineData("remédio 2 da manhã", "remédio", 11, 2, 0)]
+        [InlineData("встреча в 8 вечера", "встреча", 10, 20, 0)]
+        [InlineData("встреча в 3 часа дня", "встреча", 10, 15, 0)]
+        [InlineData("comprar café da manhã 15h", "comprar café da manhã", 10, 15, 0)]
+        public void PartsOfTheDayAndLongerWaits(string input, string text, int day, int hour, int minute)
+        {
+            ReminderParser.Result r = ReminderParser.Parse(input, Now);
+            Assert.True(r.Ok, input);
+            Assert.Equal(text, r.Text);
+            Assert.Equal(new DateTime(2026, 11, day, hour, minute, 0), r.When);
+        }
+
         [Fact]
         public void TwelveHourEdges()
         {

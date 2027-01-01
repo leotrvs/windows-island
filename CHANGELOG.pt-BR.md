@@ -2,6 +2,15 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
+## Ainda não publicado
+
+- **Pedidos de permissão:** o botão Permitir não aparece mais quando o comando ou um argumento foi cortado, e todos os argumentos do pedido são mostrados (por exemplo, o conteúdo de um arquivo sendo escrito)
+- **Lembretes:** entende "da tarde", "da noite", "in the afternoon", "por la mañana", "вечера" e afins, "1h30" e "1 hora e meia", meio-dia e meia-noite, e "em 2 dias"
+- **Favoritos:** ganhou linha própria na lista de páginas (aparecia como um segundo Timer) e agora aceita pastas
+- **Só no monitor ativo:** gols, builds da Cloudflare, Não perturbe e mensagens de atualização também seguem o mouse
+- **Alertas:** uma pergunta ou aviso de atualização não apaga mais os alertas que esperavam, e uma rajada nunca descarta um timer ou lembrete
+- **Correções:** os ajustes são gravados sem risco de ficarem pela metade; com a API local desligada, mudar um ajuste não encerra mais as atividades da Steam, OBS, placar e Cloudflare; uma ilha fechada para todos os seus timers; a busca nos Ajustes acha botões como Desinstalar
+
 ## 4.12.4
 
 - **Layout do card da Cloudflare:** o card da build agora mostra o branch, depois o status e o tempo e, embaixo, a mensagem do commit inteira (quebrando em até três linhas) em vez de uma linha cortada

@@ -130,6 +130,7 @@ namespace WindowsIsland
             Button guide = new Button { Content = Strings.DiscordGuide, Style = (Style)FindResource("LinkButton"), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
             guide.Click += (s, e) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/leotrvs/windows-island/blob/main/docs/DISCORD.md") { UseShellExecute = true }); } catch (Exception) { } };
             Row("\uE897", null, null, null, null, guide);
+            Searchable(Strings.DiscordGuide);
             ActionRow("\uE74D", Strings.DiscordForget, () =>
             {
                 // The secret and the tokens are deleted, the id cleared and the connection closed
@@ -311,9 +312,11 @@ namespace WindowsIsland
                 note.Visibility = Visibility.Visible;
             };
             Row("\uE72C", null, null, null, null, renew);
+            Searchable(Strings.ApiNewToken);
             Button guide = new Button { Content = ExternalLabel(Strings.ApiGuide), Style = (Style)FindResource("LinkButton"), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
             guide.Click += (s, e) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/leotrvs/windows-island/blob/main/docs/API.md") { UseShellExecute = true }); } catch (Exception) { } };
             Row("\uE897", null, null, null, null, guide);
+            Searchable(Strings.ApiGuide);
 
             StackPanel browsers = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             foreach (bool edge in new[] { false, true })

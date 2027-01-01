@@ -430,14 +430,21 @@ namespace WindowsIsland
             if (danger) button.Foreground = DangerBrush;
             button.Click += (s, e) => action();
             Row(icon, null, null, null, null, button);
+            Searchable(label);
+            StackPanel row = (StackPanel)card.Children[card.Children.Count - 1];
             if (danger)
             {
                 // The icon in red too
-                StackPanel row = (StackPanel)card.Children[card.Children.Count - 1];
                 Grid grid = row.Children[row.Children.Count - 1] as Grid;
                 TextBlock mark = grid != null && grid.Children.Count > 0 ? grid.Children[0] as TextBlock : null;
                 if (mark != null) mark.Foreground = DangerBrush;
             }
+        }
+
+        // A row whose words are on its button, not in a label: the search needs them too
+        void Searchable(string words)
+        {
+            ((StackPanel)card.Children[card.Children.Count - 1]).Tag = words + "\n";
         }
 
         static string Percent(double value) { return Math.Round(value * 100) + "%"; }
