@@ -317,8 +317,20 @@ namespace WindowsIsland
             leaveTimer.Stop();
             pollTimer.Stop();
             revealTimer.Stop();
+            bubbleTimer.Stop();
+            monitorTimer.Stop();
+            permissionArmTimer?.Stop();
+            peekTimer?.Stop();
+            songNameTimer?.Stop();
+            privacyNameTimer?.Stop();
+            reminderMessageTimer?.Stop();
+            foreach (DispatcherTimer wait in notificationWaits) wait.Stop();
+            notificationWaits.Clear();
             StopLoop();
+            detached = true; // A late event must not start a timer or the drawing again
         }
+
+        bool detached;
 
         bool IsBottom
         {
@@ -390,6 +402,7 @@ namespace WindowsIsland
 
         void Recompute()
         {
+            if (detached) return;
             if (hovering) { unreadAt = DateTime.MinValue; toastWaitingUntil = DateTime.MinValue; } // Looked at
             bool presenting = Presenting;
             bool quiet = muted || presenting; // Not the active monitor, or sharing the screen: only the timer stays

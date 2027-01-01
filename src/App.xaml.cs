@@ -209,7 +209,7 @@ namespace WindowsIsland
             };
             football = new FootballService(Dispatcher);
             football.Updated += watched;
-            football.Goal += (title, text) => MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuFootball, Title = title, Text = text, IconGlyph = LocalApi.Glyph("star"), Seconds = 6 });
+            football.Goal += (title, text) => Notifier?.ShowApiAlert(new ApiAlert { App = Strings.MenuFootball, Title = title, Text = text, IconGlyph = LocalApi.Glyph("star"), Seconds = 6 });
             cloudflare = new CloudflareService(Dispatcher);
             cloudflare.Updated += w =>
             {
@@ -220,13 +220,13 @@ namespace WindowsIsland
             {
                 string line = (build.Branch.Length > 0 ? build.Branch + " \u00B7 " : "") + CloudflareFeed.Short(build.Message, 60);
                 if (kind == CloudflareEvent.Started && settings.CloudflareNotifyStart)
-                    MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildStarted, Text = line, IconGlyph = LocalApi.Glyph("clock"), Seconds = 5 });
+                    Notifier?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildStarted, Text = line, IconGlyph = LocalApi.Glyph("clock"), Seconds = 5 });
                 else if (kind == CloudflareEvent.Done && settings.CloudflareNotifyDone)
-                    MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = build.Finished > build.Created ? Strings.CloudflareBuildDoneIn(CloudflareFeed.Duration(build.Elapsed(DateTime.UtcNow))) : Strings.CloudflareBuildDone, Text = line, IconGlyph = LocalApi.Glyph("check"), Seconds = 6 });
+                    Notifier?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = build.Finished > build.Created ? Strings.CloudflareBuildDoneIn(CloudflareFeed.Duration(build.Elapsed(DateTime.UtcNow))) : Strings.CloudflareBuildDone, Text = line, IconGlyph = LocalApi.Glyph("check"), Seconds = 6 });
                 else if (kind == CloudflareEvent.Failed && settings.CloudflareNotifyFail)
-                    MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildFailed, Text = line, IconGlyph = LocalApi.Glyph("error"), Seconds = 8 });
+                    Notifier?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareBuildFailed, Text = line, IconGlyph = LocalApi.Glyph("error"), Seconds = 8 });
             };
-            cloudflare.Rejected += code => MainIsland?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareRejected, Text = Strings.CloudflareRejectedHint(code), IconGlyph = LocalApi.Glyph("warning"), Seconds = 10 });
+            cloudflare.Rejected += code => Notifier?.ShowApiAlert(new ApiAlert { App = Strings.MenuCloudflare, Title = Strings.CloudflareRejected, Text = Strings.CloudflareRejectedHint(code), IconGlyph = LocalApi.Glyph("warning"), Seconds = 10 });
             obs = new ObsService(Dispatcher);
             obs.Updated += watched;
             gameBar = new GameBarService(Dispatcher);
@@ -266,7 +266,7 @@ namespace WindowsIsland
             osd = new WindowsOsd();
             devices = new DeviceService(Dispatcher);
             focus = new FocusService(Dispatcher);
-            focus.Changed += () => { if (settings.ShowFocus) MainIsland?.ShowToast(focus.On ? Strings.FocusOn : Strings.FocusOff, "\uE708", 2.2); };
+            focus.Changed += () => { if (settings.ShowFocus) Notifier?.ShowToast(focus.On ? Strings.FocusOn : Strings.FocusOff, "\uE708", 2.2); };
             hotkey = new HotkeyService();
             hotkey.Pressed += () => MainIsland?.ToggleOpen();
             screenshots = new ScreenshotService();
@@ -456,7 +456,7 @@ namespace WindowsIsland
             };
 
             updates = new UpdateFlow(Dispatcher, () => islands.Exists(i => i.IsBusy), () => Shutdown(),
-                message => MainIsland.ShowSystemBanner(Installer.Name, message));
+                message => Notifier?.ShowSystemBanner(Installer.Name, message));
             Action openSettings = () =>
             {
                 if (settingsWindow == null)
@@ -480,8 +480,8 @@ namespace WindowsIsland
             {
                 _ = updates.CheckFromMenuAsync();
             }, () => Shutdown(), timer);
-            updates.Status = (kind, text) => MainIsland?.ShowStatus(kind, text);
-            updates.Ask = (version, yes) => MainIsland.ShowQuestion(Strings.UpdateAskTitle(version), Strings.UpdateAskBody, yes);
+            updates.Status = (kind, text) => UpdateNotifier()?.ShowStatus(kind, text);
+            updates.Ask = (version, yes) => UpdateNotifier()?.ShowQuestion(Strings.UpdateAskTitle(version), Strings.UpdateAskBody, yes);
             if (dev && Array.IndexOf(e.Args, "--show-menu") >= 0) Dispatcher.BeginInvoke(new Action(() => tray.ShowMenu()), DispatcherPriority.Background); // For looking at the tray menu
             if (sample) return;
             if (settings.ShowPrivacyDots || settings.ClipboardHistory || settings.ShowDownloadAlerts || settings.PresentationMode) privacy.Start();
@@ -538,9 +538,9 @@ namespace WindowsIsland
             // The notice waits a moment after the island is up (it was lost when the app was still starting), then stays for a few seconds
             // (The island's window is usually loaded already by now, so "Loaded" alone would never fire: this is why the notice never showed)
             if (afterUpdate)
-                AfterStart(() => MainIsland.ShowStatus("uptodate", Strings.UpdatedTo(Installer.Version), settings.WhatsNewSeen != WhatsNew.Key ? Strings.WhatsNewHint : null, 6)); // The green check, as when the update is looked for
+                AfterStart(() => UpdateNotifier()?.ShowStatus("uptodate", Strings.UpdatedTo(Installer.Version), settings.WhatsNewSeen != WhatsNew.Key ? Strings.WhatsNewHint : null, 6)); // The green check, as when the update is looked for
             if (afterCrash)
-                AfterStart(() => MainIsland.ShowStatus("failed", Strings.ReopenedAfterFailure, null, 6));
+                AfterStart(() => UpdateNotifier()?.ShowStatus("failed", Strings.ReopenedAfterFailure, null, 6));
             updateTimer = new DispatcherTimer { Interval = FirstUpdateCheck };
             updateTimer.Tick += (s, a) =>
             {
@@ -573,6 +573,7 @@ namespace WindowsIsland
         IEnumerable<IslandWindow> Targets()
         {
             if (!ActiveOnly) return islands.ToArray();
+            UpdateMuted(); // The mouse may have moved since the last tick: the island picked here must not drop the alert as muted
             string id = Displays.UnderCursor().Id;
             bool any = islands.Exists(i => IsActiveIsland(i, id));
             return islands.Where(i => IslandRules.GetsAlert(true, IsActiveIsland(i, id), any)).ToArray();
@@ -594,7 +595,17 @@ namespace WindowsIsland
             muteTimer.IsEnabled = on;
         }
 
-        // The island on the primary monitor (or the only one) speaks for the app, such as update messages.
+        // The island for an update message: the active one. The others drop theirs, so "looking for updates" does not
+        // stay behind on a monitor the mouse has left.
+        IslandWindow UpdateNotifier()
+        {
+            IslandWindow target = Notifier;
+            foreach (IslandWindow island in islands)
+                if (island != target) island.DismissStatus();
+            return target;
+        }
+
+        // The island on the primary monitor (or the only one) speaks for the app, for when no other fits.
         IslandWindow MainIsland
         {
             get { return islands[0]; }
