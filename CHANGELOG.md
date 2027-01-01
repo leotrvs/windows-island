@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.12.5
 
 - **Football score:** a network failure no longer takes a live score off the island
 - **Discord:** the mute indicator reconnects quickly after a drop, a slow Discord is no longer treated as a refusal, and an expired login without network no longer opens the approval window

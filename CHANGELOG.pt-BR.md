@@ -2,7 +2,7 @@
 
 > Tradução de [CHANGELOG.md](CHANGELOG.md), que é o original em inglês.
 
-## Ainda não publicado
+## 4.12.5
 
 - **Placar de futebol:** uma falha de rede não tira mais da ilha o placar de um jogo em andamento
 - **Discord:** o indicador de mudo reconecta rápido depois de uma queda, um Discord lento não é mais tratado como recusa, e um login vencido sem rede não abre mais a janela de aprovação
