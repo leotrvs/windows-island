@@ -22,6 +22,8 @@ namespace WindowsIsland
         List<string> leagues = new List<string>();
         string activeId;
         int generation;
+        int pollingFor = -1; // The run whose request is still out, so a slow one is not asked twice
+        DateTime answeredAt; // When the live match was last heard of
 
         static HttpClient Make()
         {
@@ -60,6 +62,9 @@ namespace WindowsIsland
         async void Poll()
         {
             int mine = generation;
+            if (pollingFor == mine) return;
+            pollingFor = mine;
+            bool unanswered = false; // A league did not answer: no match found then is not "no match"
             List<FootballMatch> found = new List<FootballMatch>();
             string[] codes = leagues.ToArray();
             string who = team;
@@ -71,7 +76,7 @@ namespace WindowsIsland
                     {
                         using (HttpResponseMessage reply = await Http.GetAsync("https://site.api.espn.com/apis/site/v2/sports/soccer/" + code + "/scoreboard"))
                         {
-                            if (!reply.IsSuccessStatusCode) continue;
+                            if (!reply.IsSuccessStatusCode) { unanswered = true; continue; }
                             string json = await reply.Content.ReadAsStringAsync();
                             foreach (FootballMatch match in FootballFeed.Parse(json))
                                 if (FootballFeed.Has(match, who)) found.Add(match);
@@ -79,16 +84,18 @@ namespace WindowsIsland
                     }
                     catch (Exception)
                     {
-                        // No connection or an odd answer: tried again later
+                        unanswered = true; // No connection or an odd answer: tried again later
                     }
                 }
             });
             if (mine != generation) return; // Stopped or changed while asking
+            pollingFor = -1;
 
             FootballMatch live = found.Find(m => m.Live);
             FootballMatch recent = found.Find(m => m.Finished && !finished.Contains(m.Id));
             if (live != null)
             {
+                answeredAt = DateTime.UtcNow;
                 int before;
                 if (goals.TryGetValue(live.Id, out before) && live.Goals > before)
                     Goal?.Invoke(Strings.FootballGoal, live.Line);
@@ -96,6 +103,10 @@ namespace WindowsIsland
                 activeId = "football";
                 Updated?.Invoke(new WatchedActivity { Id = "football", App = Strings.MenuFootball, Title = live.Line, Text = live.Clock, Glyph = LocalApi.Glyph("star") });
                 timer.Interval = TimeSpan.FromSeconds(30);
+            }
+            else if (activeId != null && FootballFeed.KeepsScore(unanswered, recent != null, DateTime.UtcNow - answeredAt))
+            {
+                // The score stays on screen and the next try comes at the match's pace
             }
             else
             {

@@ -96,6 +96,15 @@ namespace WindowsIsland
             return value.ValueKind == JsonValueKind.String ? (value.GetString() ?? "") : value.ValueKind == JsonValueKind.Number ? value.GetRawText() : "";
         }
 
+        static readonly TimeSpan ScoreKeptFor = TimeSpan.FromMinutes(10);
+
+        // Whether a live score stays on screen when this look found no match: only if a league did not answer and none said
+        // the match ended, and not forever, so a long outage does not leave an old score there.
+        public static bool KeepsScore(bool unanswered, bool ended, TimeSpan sinceLastAnswer)
+        {
+            return unanswered && !ended && sinceLastAnswer < ScoreKeptFor;
+        }
+
         // Does the match have the team the user typed (a name or an abbreviation, any case, part of a name is enough)?
         public static bool Has(FootballMatch match, string team)
         {

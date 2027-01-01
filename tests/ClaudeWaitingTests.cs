@@ -52,6 +52,21 @@ namespace WindowsIsland.Tests
         }
 
         [Fact]
+        public void ACallLeftBehindWhenTheUserSpeaksAgainIsNotPending()
+        {
+            bool asking; string question; List<string> buttons;
+            Assert.Null(Run(out asking, out question, out buttons, ToolUse("a1", "Write", "2026-11-08T10:00:00Z"), Prompt()));
+        }
+
+        [Fact]
+        public void ANoteAddedByClaudeCodeDoesNotDropAPendingCall()
+        {
+            bool asking; string question; List<string> buttons;
+            string note = Prompt().Replace("\"isSidechain\":false", "\"isSidechain\":false,\"isMeta\":true");
+            Assert.NotNull(Run(out asking, out question, out buttons, ToolUse("a1", "Write", "2026-11-08T10:00:00Z"), note));
+        }
+
+        [Fact]
         public void ASubAgentsCallsAreIgnored()
         {
             bool asking; string question; List<string> buttons;

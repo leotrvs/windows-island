@@ -122,8 +122,16 @@ namespace WindowsIsland
             return has != had;
         }
 
-        // What moves on the line. True while something must keep moving.
-        bool AnimateMinimal()
+        readonly SolidColorBrush thinSolid = new SolidColorBrush(); // One brush for the solid line, not one per frame
+
+        Brush ThinSolid(Color color)
+        {
+            thinSolid.Color = color;
+            return thinSolid;
+        }
+
+        // What moves on the line, and how many times a second it has to be redrawn (0 when it is still).
+        int AnimateMinimal()
         {
             if (thinBars[0] == null)
             {
@@ -142,6 +150,7 @@ namespace WindowsIsland
             bool unread = minimalPrimaryNone && DateTime.Now - unreadAt < TimeSpan.FromMinutes(10);
             MinimalUnread.Visibility = unread ? Visibility.Visible : Visibility.Collapsed;
             if (unread) MinimalUnread.Opacity = 0.3 + 0.7 * (0.5 + 0.5 * Math.Cos(clock * 4));
+            int dot = unread ? 20 : 0; // The unread dot pulses whatever the line shows
             bool fills = minimalKind == Thin.Timer || minimalKind == Thin.Progress || minimalKind == Thin.Charging;
 
             MinimalBase.Opacity = glow || solid ? 1 : 0;
@@ -169,7 +178,7 @@ namespace WindowsIsland
                     }
                     sweep.GradientStops[1].Color = minimalColor;
                     MinimalBase.Background = sweep;
-                    return true;
+                    return 30;
                 }
                 case Thin.Offline:
                     if (dashes.GradientStops.Count != 4)
@@ -182,31 +191,31 @@ namespace WindowsIsland
                     }
                     MinimalBase.Background = dashes;
                     MinimalBase.Opacity = 0.3 + 0.7 * (0.5 + 0.5 * Math.Cos(clock * 5)); // A dashed red line that blinks
-                    return true;
+                    return 20;
                 case Thin.ClaudeWaiting:
                 case Thin.Alert:
-                    MinimalBase.Background = new SolidColorBrush(minimalColor);
+                    MinimalBase.Background = ThinSolid(minimalColor);
                     MinimalBase.Opacity = 0.3 + 0.7 * (0.5 + 0.5 * Math.Cos(clock * 4.5));
-                    return true;
+                    return 20;
                 case Thin.Done:
-                    MinimalBase.Background = new SolidColorBrush(minimalColor);
-                    return false;
+                    MinimalBase.Background = ThinSolid(minimalColor);
+                    return dot;
                 case Thin.Recording:
-                    MinimalBase.Background = new SolidColorBrush(ThinRed);
+                    MinimalBase.Background = ThinSolid(ThinRed);
                     MinimalBase.Opacity = 0.32; // A dim red line; the dot is the light
-                    return true;
+                    return Math.Max(dot, 10);
                 case Thin.Timer:
                 {
                     double left = minimalFixed ? minimalFraction : timer.Fraction;
                     MinimalFill.Background = new SolidColorBrush(left < 0.1 ? ThinRed : OnBreak && !minimalFixed ? ThinGreen : ThinYellow);
                     MinimalFill.Width = 108 * left;
-                    return timer.Running && !timer.Paused;
+                    return Math.Max(dot, timer.Running && !timer.Paused ? 4 : 0);
                 }
                 case Thin.Progress:
                 case Thin.Charging:
                     MinimalFill.Background = new SolidColorBrush(minimalColor);
                     MinimalFill.Width = 108 * Math.Clamp(minimalFraction, 0, 1);
-                    return false;
+                    return dot;
                 case Thin.Music:
                 {
                     bool playing = media.IsPlaying;
@@ -220,15 +229,15 @@ namespace WindowsIsland
                         MinimalFill.Background = new SolidColorBrush(Color.FromArgb(0x70, media.Accent.R, media.Accent.G, media.Accent.B));
                         MinimalFill.Width = 108 * Math.Clamp(media.Position.TotalSeconds / media.Duration.TotalSeconds, 0, 1);
                     }
-                    return playing;
+                    return Math.Max(dot, playing ? 30 : 0);
                 }
                 case Thin.Focus:
                     MinimalGlyph.Text = "\uE708";
                     MinimalGlyph.FontFamily = FluentIcons;
                     MinimalGlyph.Foreground = ThinMoon;
-                    return false;
+                    return dot;
                 default:
-                    return false;
+                    return dot;
             }
         }
 

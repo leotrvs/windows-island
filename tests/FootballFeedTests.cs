@@ -58,5 +58,14 @@ namespace WindowsIsland.Tests
             Assert.Equal(5, FootballFeed.Leagues("a1 b1 c1 d1 e1 f1 g1").Count);
             Assert.Empty(FootballFeed.Leagues(""));
         }
+
+        [Fact]
+        public void AScoreStaysThroughAShortOutageButNotPastTheEndOfTheMatch()
+        {
+            Assert.True(FootballFeed.KeepsScore(true, false, System.TimeSpan.FromMinutes(2)));
+            Assert.False(FootballFeed.KeepsScore(false, false, System.TimeSpan.FromMinutes(2)));
+            Assert.False(FootballFeed.KeepsScore(true, true, System.TimeSpan.FromMinutes(2)));
+            Assert.False(FootballFeed.KeepsScore(true, false, System.TimeSpan.FromMinutes(11)));
+        }
     }
 }

@@ -67,7 +67,7 @@ A Dynamic Island for Windows. Music, Claude Code, its usage limits and your noti
 - **Discreet:** it never takes focus, clicks around it reach the window below, it shrinks to a thin line when a maximized window is in front and it hides in fullscreen
 - **Light:** about 40 MB of memory and under 1% CPU while music plays
 - Installs for your user only, with Start menu and Desktop shortcuts and start with Windows
-- English and Brazilian Portuguese
+- English, Brazilian Portuguese, Spanish and Russian
 - Signed automatic updates
 - **Never reads your Claude login or token**. Its only connections are checking this repository for updates and, if you use the browser extension, one small icon download per site and, only if you turn on **Football score**, the public scoreboard of ESPN and, only if you turn on **Cloudflare builds**, Cloudflare's API with a read-only token you create
 
@@ -199,7 +199,7 @@ To try it without installing, run `WindowsIsland.exe --portable`.
 
 ## How the data is read
 
-- **Claude activity:** Claude Code keeps one small file per running session in `~/.claude/sessions`. The island reads only its kind, process ID, status, name and status time. It works with the terminal and with the desktop app. Claude Desktop keeps a chat marked busy while it asks you for a permission, so the island also reads the chat's transcript, only tool names and times and never what was said, to know that a tool is waiting for your answer.
+- **Claude activity:** Claude Code keeps one small file per running session in `~/.claude/sessions`. The island reads only its kind, process ID, status, name and status time. It works with the terminal and with the desktop app. Claude Desktop keeps a chat marked busy while it asks you for a permission, so the island also reads the chat's transcript, only tool names and times, plus the question Claude Desktop ends a turn with, to know that a tool is waiting for your answer.
 - **Claude limits:** every 2 minutes, and when you open the Claude panel, the island runs `claude -p /usage` in the background, the same numbers you see in Claude Code. It makes no model call and spends no tokens. If [Claude Usage Taskbar](https://github.com/leotrvs/claude-usage-taskbar) is installed and has fresher numbers, the island uses those.
 - **Codex:** Codex keeps each session as a file in `~/.codex/sessions`. Every 2 seconds the island reads the end of the newest one and takes only whether the last task started or finished and the limit percentages Codex recorded. They update whenever you use Codex. It never reads Codex's login.
 - **Notifications:** the official Windows API for reading notifications needs a signed package, so the island reads, read-only, the local database where Windows keeps them. It shows only notifications that arrive while it runs and stores nothing. Windows still shows its own banner too: turn off **Show notification banners** for an app in Windows Settings if you only want the island.

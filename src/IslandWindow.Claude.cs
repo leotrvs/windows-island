@@ -131,7 +131,8 @@ namespace WindowsIsland
             UpdateClaudeLive();
 
             UsageWindow session = claude.Session;
-            bool hasUsage = session != null && session.Percent.HasValue;
+            bool hasSession = session != null && session.Percent.HasValue;
+            bool hasUsage = hasSession || claude.Weekly?.Percent != null; // Some plans have only the weekly limit
 
             // Small lines under the rings: the limit forecast (the sooner of 5 h and weekly) and the day summary
             DateTime? limitAt = claude.SessionLimitAt, weeklyAt = claude.WeeklyLimitAt;
@@ -159,6 +160,8 @@ namespace WindowsIsland
             }
 
             UsageWindow weekly = claude.Weekly ?? new UsageWindow();
+            SessionGroup.Visibility = hasSession ? Visibility.Visible : Visibility.Collapsed;
+            System.Windows.Controls.Grid.SetColumn(WeeklyGroup, hasSession ? 1 : 0);
             int sessionPercent = session.EffectivePercent;
             int weeklyPercent = weekly.EffectivePercent;
             sessionArc.Target = sessionPercent;

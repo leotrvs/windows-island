@@ -196,11 +196,11 @@ Para probarla sin instalar, ejecuta `WindowsIsland.exe --portable`.
 | Start with Windows | Abre la app al iniciar sesión en Windows |
 | Open settings file | Abre `settings.json`, donde `OffsetY` define la distancia al borde |
 
-La app está en inglés y portugués, por eso las opciones aparecen en inglés.
+La app está en inglés, portugués, español y ruso. Aquí las opciones aparecen con sus nombres en inglés.
 
 ## Cómo se leen los datos
 
-- **Actividad de Claude:** Claude Code guarda un archivo pequeño por cada sesión abierta en `~/.claude/sessions`. La isla lee solo su tipo, el ID del proceso, el estado, el nombre y la hora del estado. Funciona con la terminal y con la app de escritorio. La app de escritorio mantiene un chat como ocupado mientras pide un permiso, así que la isla también lee la transcripción del chat, solo nombres de herramientas y horas y nunca lo que se dijo, para saber que una herramienta espera tu respuesta.
+- **Actividad de Claude:** Claude Code guarda un archivo pequeño por cada sesión abierta en `~/.claude/sessions`. La isla lee solo su tipo, el ID del proceso, el estado, el nombre y la hora del estado. Funciona con la terminal y con la app de escritorio. La app de escritorio mantiene un chat como ocupado mientras pide un permiso, así que la isla también lee la transcripción del chat, solo nombres de herramientas y horas, además de la pregunta con la que la app de escritorio termina una respuesta, para saber que una herramienta espera tu respuesta.
 - **Límites de Claude:** cada 2 minutos, y al abrir el panel de Claude, la isla ejecuta `claude -p /usage` en segundo plano, los mismos números que ves en Claude Code. No llama al modelo ni gasta tokens. Si [Claude Usage Taskbar](https://github.com/leotrvs/claude-usage-taskbar) está instalado y tiene números más recientes, la isla usa esos.
 - **Codex:** Codex guarda cada sesión como un archivo en `~/.codex/sessions`. Cada 2 segundos la isla lee el final del más reciente y toma solo si la última tarea empezó o terminó y los porcentajes de límite que Codex registró. Se actualizan cada vez que usas Codex. Nunca lee el inicio de sesión de Codex.
 - **Notificaciones:** la API oficial de Windows para leer notificaciones necesita un paquete firmado, así que la isla lee, solo lectura, la base de datos local donde Windows las guarda. Muestra solo las notificaciones que llegan mientras está abierta y no guarda nada. Windows sigue mostrando su propio aviso: desactiva los avisos de notificación de una app en la Configuración de Windows si solo quieres la isla.

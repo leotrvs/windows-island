@@ -67,7 +67,7 @@ Uma Dynamic Island para o Windows. Música, Claude Code, os limites de uso e sua
 - **Discreta:** nunca rouba o foco, cliques ao redor chegam à janela de baixo, vira uma linha fina quando há uma janela maximizada na frente e some em tela cheia
 - **Leve:** cerca de 40 MB de memória e menos de 1% de CPU com música tocando
 - Instala só para o seu usuário, com atalhos no menu Iniciar e na Área de Trabalho e início com o Windows
-- Inglês e português do Brasil
+- Inglês, português do Brasil, espanhol e russo
 - Atualizações automáticas assinadas
 - **Nunca lê seu login ou token do Claude**. As únicas conexões são a verificação de atualizações neste repositório e, se você usa a extensão de navegador, o download de um ícone pequeno por site e, só se você ligar o **Placar de futebol**, o placar público da ESPN e, só se você ligar **Builds da Cloudflare**, a API da Cloudflare com um token só de leitura que você cria
 
@@ -199,7 +199,7 @@ Para testar sem instalar, rode `WindowsIsland.exe --portable`.
 
 ## Como os dados são lidos
 
-- **Atividade do Claude:** o Claude Code mantém um arquivo pequeno por sessão aberta em `~/.claude/sessions`. A ilha lê apenas o tipo, o ID do processo, o status, o nome e o horário do status. Funciona com o terminal e com o app de desktop. O app de desktop mantém um chat como ocupado enquanto pede uma permissão, então a ilha também lê o histórico do chat, só nomes de ferramentas e horários, nunca o que foi dito, para saber que uma ferramenta espera a sua resposta.
+- **Atividade do Claude:** o Claude Code mantém um arquivo pequeno por sessão aberta em `~/.claude/sessions`. A ilha lê apenas o tipo, o ID do processo, o status, o nome e o horário do status. Funciona com o terminal e com o app de desktop. O app de desktop mantém um chat como ocupado enquanto pede uma permissão, então a ilha também lê o histórico do chat, só nomes de ferramentas e horários, além da pergunta com que o Claude Desktop encerra uma resposta, para saber que uma ferramenta espera a sua resposta.
 - **Limites do Claude:** a cada 2 minutos, e quando você abre o painel do Claude, a ilha roda `claude -p /usage` em segundo plano, os mesmos números que você vê no Claude Code. Não chama o modelo e não gasta tokens. Se o [Claude Usage Taskbar](https://github.com/leotrvs/claude-usage-taskbar) estiver instalado e tiver números mais recentes, a ilha usa esses.
 - **Codex:** o Codex guarda cada sessão como um arquivo em `~/.codex/sessions`. A cada 2 segundos a ilha lê o final do mais recente e pega só se a última tarefa começou ou terminou e as porcentagens de limite que o Codex registrou. Elas se atualizam sempre que você usa o Codex. O login do Codex nunca é lido.
 - **Notificações:** a API oficial do Windows para ler notificações exige um pacote assinado, então a ilha lê, somente leitura, o banco local onde o Windows as guarda. Mostra só as notificações que chegam enquanto ela está aberta e não guarda nada. O Windows continua mostrando o próprio aviso: desligue **Mostrar faixas de notificação** de um app nas Configurações do Windows se quiser só a ilha.

@@ -122,8 +122,11 @@ namespace WindowsIsland
             quiet = true;
             SendActivity(id, title, "running", null);
             int code;
+            // Ctrl+C reaches the command too: wait for it to end, so the activity does not stay "running" for ever
+            ConsoleCancelEventHandler wait = (sender, e) => e.Cancel = true;
             try
             {
+                Console.CancelKeyPress += wait;
                 // Through cmd, so npm, dotnet and other .cmd tools are found like in a terminal
                 System.Diagnostics.ProcessStartInfo info = new System.Diagnostics.ProcessStartInfo("cmd.exe") { UseShellExecute = false };
                 StringBuilder line = new StringBuilder("/d /s /c \"");
@@ -138,6 +141,10 @@ namespace WindowsIsland
             catch (Exception)
             {
                 code = 1;
+            }
+            finally
+            {
+                Console.CancelKeyPress -= wait;
             }
             SendActivity(id, title, code == 0 ? "done" : "error", code == 0 ? "Done" : "Failed (code " + code + ")");
             return code;

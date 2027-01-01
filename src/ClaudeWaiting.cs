@@ -10,8 +10,8 @@ namespace WindowsIsland
     // Claude Code in a terminal marks a session "waiting" when it asks for permission. The Claude Desktop app
     // keeps such a session "busy", so the island works it out from the session's own transcript: a tool call
     // that has been asked for but has no result yet, for a few seconds, without the tool visibly running, is a
-    // question waiting for an answer (a permission, or a question Claude asks). Only the transcript's tool
-    // names and times are read, never what was said.
+    // question waiting for an answer (a permission, or a question Claude asks). From the transcript it takes
+    // only tool names and times, and the question and button names Claude Desktop ends a turn with.
     static class ClaudeWaiting
     {
         const int TailBytes = 256 * 1024;
@@ -85,6 +85,14 @@ namespace WindowsIsland
             {
                 return false;
             }
+        }
+
+        // Forgets the sessions that are gone.
+        public static void Keep(ICollection<string> sessionIds)
+        {
+            List<string> gone = new List<string>();
+            foreach (string id in cache.Keys) if (!sessionIds.Contains(id)) gone.Add(id);
+            foreach (string id in gone) cache.Remove(id);
         }
 
         static string FindTranscript(string sessionId)
@@ -174,7 +182,14 @@ namespace WindowsIsland
                 bool assistant = line.Contains("\"type\":\"assistant\"", StringComparison.Ordinal);
                 bool result = line.Contains("\"tool_result\"", StringComparison.Ordinal);
                 // Something the user said (not a tool's result) answers any question asked before it
-                if (!assistant && !result && line.Contains("\"type\":\"user\"", StringComparison.Ordinal) && !line.Contains("\"isSidechain\":true", StringComparison.Ordinal)) { asking = false; askText = null; askButtons = null; }
+                // It also means a tool call still without a result will never get one (interrupted, or the app closed)
+                if (!assistant && !result && line.Contains("\"type\":\"user\"", StringComparison.Ordinal) && !line.Contains("\"isSidechain\":true", StringComparison.Ordinal))
+                {
+                    asking = false;
+                    askText = null;
+                    askButtons = null;
+                    if (!line.Contains("\"isMeta\":true", StringComparison.Ordinal)) open.Clear(); // Not a note Claude Code adds by itself
+                }
                 if (!assistant && !result) continue;
                 try
                 {

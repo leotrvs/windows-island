@@ -25,6 +25,9 @@ namespace WindowsIsland
         bool pages, busy, rejected, active;
         string account = "", project = "", workerTag = "";
         int generation;
+        static readonly TimeSpan RetryRefused = TimeSpan.FromMinutes(5);
+        string refusedToken = ""; // What Cloudflare refused: asked again after a while, or at once when another is typed
+        DateTime retryAt;
 
         static HttpClient Make()
         {
@@ -48,6 +51,7 @@ namespace WindowsIsland
             account = (accountId ?? "").Trim();
             project = (projectName ?? "").Trim();
             if (!CloudflareFeed.ValidAccount(account) || !CloudflareFeed.ValidName(project)) return;
+            timer.Interval = TimeSpan.FromSeconds(30);
             Poll();
             timer.Start();
         }
@@ -63,6 +67,7 @@ namespace WindowsIsland
             busy = false;
             rejected = false;
             workerTag = "";
+            refusedToken = "";
             tracker = new CloudflareTracker();
         }
 
@@ -72,6 +77,7 @@ namespace WindowsIsland
             int mine = generation;
             string token = CloudflareSecrets.LoadToken().Trim();
             if (!CloudflareFeed.ValidToken(token)) return; // Not typed yet: looked at again later
+            if (token == refusedToken && DateTime.UtcNow < retryAt) return;
             busy = true;
             CloudflareBuild latest = null;
             int refused = 0;
@@ -103,17 +109,20 @@ namespace WindowsIsland
                     // No connection or an odd answer: tried again later
                 }
             });
+            if (mine != generation) return; // Stopped or changed while asking (the new run has its own request)
             busy = false;
-            if (mine != generation) return; // Stopped or changed while asking
-            if (!asPages) workerTag = tag;
+            if (!asPages) workerTag = refused == 404 ? "" : tag; // A Worker made again has a new tag
 
             if (refused != 0)
             {
                 if (!rejected) { rejected = true; Rejected?.Invoke(refused); }
-                timer.Interval = TimeSpan.FromMinutes(5);
+                refusedToken = token;
+                retryAt = DateTime.UtcNow + RetryRefused;
+                timer.Interval = TimeSpan.FromSeconds(30);
                 return;
             }
             rejected = false;
+            refusedToken = "";
             if (latest == null) return;
 
             CloudflareEvent change = tracker.Next(latest);

@@ -189,7 +189,8 @@ namespace WindowsIsland
         }
 
         // Which way the song last moved on a command (the island's buttons or the keyboard's media keys), so a change of song
-        // can be told as "next" or "previous". Only whether those two keys are down is looked at, 8 times a second; nothing is kept.
+        // can be told as "next" or "previous". Only whether those two keys are down is looked at, 8 times a second while a
+        // player is open; nothing is kept.
         public enum Way { None, Next, Previous }
         public Way LastWay { get; private set; }
         public DateTime LastWayAt { get; private set; } = DateTime.MinValue;
@@ -211,7 +212,15 @@ namespace WindowsIsland
                 nextKeyDown = next;
                 previousKeyDown = previous;
             };
-            keyTimer.Start();
+            if (HasSession) keyTimer.Start();
+        }
+
+        // With no player there is no song to change, so the keys are not looked at.
+        void FollowKeys()
+        {
+            if (keyTimer == null || keyTimer.IsEnabled == HasSession) return;
+            nextKeyDown = previousKeyDown = false;
+            keyTimer.IsEnabled = HasSession;
         }
 
         public void Next() { NoteWay(Way.Next); Run(() => session.TrySkipNextAsync()); }
@@ -259,6 +268,7 @@ namespace WindowsIsland
             catch (Exception) { }
 
             HasSession = session != null;
+            FollowKeys();
             if (session == null)
             {
                 Title = Artist = "";
