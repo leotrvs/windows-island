@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Football score:** a network failure no longer takes a live score off the island
+- **Discord:** the mute indicator reconnects quickly after a drop, a slow Discord is no longer treated as a refusal, and an expired login without network no longer opens the approval window
+- **Codex:** "done" is only announced for a task that completed (not a cancelled or stalled one), and session files are no longer read again and again
+- **Claude:** a tool call left without an answer no longer shows "waiting for you" after you speak again; plans with only a weekly limit show that limit
+- **Lighter:** Steam, OBS, Game Bar, Windows Update and privacy dots are read in the background, slow animations redraw less often, media keys are only watched with a player open, and the limits are read less often with no session open
+- **Fixes:** a corrected Cloudflare token works right away, a Worker created again is found, a download you cancel no longer shows as "Failed", the unread dot pulses on the thin line, Ctrl+C on `island run` ends its activity, and an unknown `--lang` no longer crashes
 - **Permission prompts:** Allow is no longer offered when the command or an argument was cut, and every argument of a request is shown (for example the content of a file being written)
 - **Reminders:** understands "da tarde", "da noite", "in the afternoon", "por la mañana", "вечера" and the like, "1h30" and "an hour and a half", noon and midnight, and "in 2 days"
 - **Favorites:** its own row in the list of pages (it showed as a second Timer), and folders can be added

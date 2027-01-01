@@ -4,6 +4,12 @@
 
 ## Ainda não publicado
 
+- **Placar de futebol:** uma falha de rede não tira mais da ilha o placar de um jogo em andamento
+- **Discord:** o indicador de mudo reconecta rápido depois de uma queda, um Discord lento não é mais tratado como recusa, e um login vencido sem rede não abre mais a janela de aprovação
+- **Codex:** o aviso de "terminou" só aparece para tarefa concluída (não para cancelada ou parada), e os arquivos de sessão não são mais relidos a toda hora
+- **Claude:** uma ferramenta que ficou sem resposta não mostra mais "esperando você" depois que você fala de novo; planos só com limite semanal mostram esse limite
+- **Mais leve:** Steam, OBS, Game Bar, Windows Update e os pontos de privacidade são lidos em segundo plano, animações lentas redesenham menos, as teclas de mídia só são observadas com um player aberto, e os limites são lidos menos vezes sem sessão aberta
+- **Correções:** um token da Cloudflare corrigido vale na hora, um Worker recriado é encontrado, um download cancelado por você não aparece mais como "Failed", o ponto de não lido pulsa na linha fina, Ctrl+C no `island run` encerra a atividade, e um `--lang` desconhecido não derruba mais o app
 - **Pedidos de permissão:** o botão Permitir não aparece mais quando o comando ou um argumento foi cortado, e todos os argumentos do pedido são mostrados (por exemplo, o conteúdo de um arquivo sendo escrito)
 - **Lembretes:** entende "da tarde", "da noite", "in the afternoon", "por la mañana", "вечера" e afins, "1h30" e "1 hora e meia", meio-dia e meia-noite, e "em 2 dias"
 - **Favoritos:** ganhou linha própria na lista de páginas (aparecia como um segundo Timer) e agora aceita pastas

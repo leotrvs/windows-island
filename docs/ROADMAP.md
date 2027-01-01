@@ -4,7 +4,6 @@ Ideas planned for upcoming releases, in the order they are expected to land. Not
 
 ## Next
 
-- Choose the order of the pages
 - A way to start the extension without loading it by hand (publishing it to the browser stores)
 
 ## Ideas, not scheduled
